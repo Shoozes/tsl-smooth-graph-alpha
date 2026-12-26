@@ -73,6 +73,74 @@ def check_stations(page):
     page.set_viewport_size({'width': 1366, 'height': 768})
 
 
+def check_mobile_gallery(phone, base):
+    for width, height in [(320, 568), (390, 844)]:
+        phone.set_viewport_size({'width': width, 'height': height})
+        phone.goto(base+'showcase/index.html?backend=webgl2')
+        phone.wait_for_function('window.__forcegraphProof?.done')
+        proof = phone.evaluate('window.__forcegraphProof')
+        assert proof['status'] == 'passed', (width, proof.get('error'), proof.get('assertions'))
+        presentation = proof['assertions']['presentation']
+        assert presentation['noHorizontalOverflow'] and presentation['graphNotObscured']
+        bounds = presentation['projectedBounds']
+        canvas = phone.locator('#graph').bounding_box()
+        assert 0 < bounds['minX'] < bounds['maxX'] < canvas['width'], (width, bounds)
+        assert 0 < bounds['minY'] < bounds['maxY'] < canvas['height'], (height, bounds)
+        clusters = phone.locator('[data-dataset="clusters"]')
+        clusters.tap()
+        assert clusters.get_attribute('aria-pressed') == 'true'
+        phone.locator('#overview-button').tap()
+
+
+def check_landscape_controls(phone, base):
+    phone.set_viewport_size({'width': 844, 'height': 390})
+    phone.goto(base+'corpus/index.html?backend=webgl2')
+    phone.wait_for_function('window.__forcegraphCorpusProof?.done')
+    phone.locator('[data-control-group="view"] summary').tap()
+    phone.locator('[data-overview]').tap()
+    assert not phone.locator('[data-control-group][open]').count()
+
+    for example in ('scale', 'bloom'):
+        phone.goto(base+'showcase/examples/'+example+'/index.html?backend=webgl2')
+        phone.wait_for_function('window.__forcegraphProof?.done')
+        assert phone.evaluate('window.__forcegraphProof.status') == 'passed', example
+        # Measure before Playwright can scroll an off-screen toolbar into view.
+        rail = phone.locator('.example-rail').bounding_box()
+        graph = phone.locator('#graph').bounding_box()
+        bar = phone.locator('.interaction-bar').bounding_box()
+        assert 0 <= rail['y'] and rail['y'] + rail['height'] <= graph['y']
+        assert graph['y'] + graph['height'] <= bar['y'] and bar['y'] + bar['height'] <= 390
+    assert phone.locator('[data-metric="backend"]').inner_text().startswith('WebGL2')
+    settings = phone.locator('[data-action="settings"]')
+    assert settings.get_attribute('aria-expanded') == 'false'
+    settings.tap()
+    strength = phone.locator('[data-bloom="strength"]')
+    before = strength.input_value()
+    strength.press('ArrowRight')
+    assert strength.input_value() != before
+    phone.keyboard.press('Escape')
+    assert settings.get_attribute('aria-expanded') == 'false'
+    assert settings.evaluate('button => document.activeElement === button')
+
+    phone.set_viewport_size({'width': 568, 'height': 320})
+    phone.goto(base+'react/index.html')
+    phone.wait_for_function("document.querySelector('canvas')?.getContext('webgl2')")
+    assert phone.locator('canvas').bounding_box()['height'] <= 320
+    phone.locator('canvas').tap()
+    assert 'Park' in phone.locator('output').inner_text()
+    phone.goto(base+'showcase/examples/search-scan/index.html?backend=canvas2d')
+    phone.wait_for_function('window.__searchScan?.inspect().renderedFrames > 0')
+    search = phone.locator('.scan-search').bounding_box()
+    controls = phone.locator('.scan-controls').bounding_box()
+    assert search['y'] + search['height'] <= controls['y']
+    assert controls['x'] + controls['width'] <= phone.locator('#scan-canvas').bounding_box()['x']
+    phone.locator('#scan-query').fill('source')
+    phone.locator('.scan-search [type=submit]').tap()
+    assert phone.locator('[data-search-status]').inner_text().split()[0].isdigit()
+    phone.locator('[data-action=reset]').tap()
+    assert not phone.locator('#scan-query').input_value()
+
+
 def inspect(browser, base):
     reports = []
     errors = []
@@ -127,8 +195,12 @@ def inspect(browser, base):
         page.locator('button').first.click()
         page.get_by_text('Send train').click()
     for engine in ('Local','Worker'):
+        previous = page.locator('canvas').element_handle()
         page.get_by_text('Layout ·').click()
         page.wait_for_function("engine=>document.querySelector('output').textContent===engine+' layout complete'",arg=engine)
+        assert previous.evaluate('canvas => !canvas.isConnected'), 'Solver reused a disposed canvas'
+        previous.dispose()
+        assert page.locator('canvas').count() == 1
     for _ in range(7):
         page.get_by_text('Layout ·').click()
     assert not page.locator('[role=alert]').count()
@@ -155,6 +227,9 @@ def inspect(browser, base):
     assert not errors,errors[:4]
     phone=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,
                            device_scale_factor=2,reduced_motion='reduce')
+    phone.on('pageerror', lambda error: errors.append(str(error)[:300]))
+    check_landscape_controls(phone, base)
+    check_mobile_gallery(phone, base)
     phone.goto(links[0])
     phone.wait_for_function("document.querySelector('#story').textContent")
     phone.locator('#action').tap()
@@ -166,6 +241,7 @@ def inspect(browser, base):
     phone.emulate_media(forced_colors='active')
     phone.locator('#reset').tap()
     phone.close()
+    assert not errors,errors[:4]
     fallback=browser.new_page()
     fallback.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext=function(k,...args){return k.startsWith('webgl')?null:get.call(this,k,...args)}""")

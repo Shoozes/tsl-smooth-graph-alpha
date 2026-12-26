@@ -1242,7 +1242,9 @@ function updateInspector() {
 }
 
 function setInspectorOpen(open) {
-  if (inspector) inspector.dataset.open = String(open);
+  if (!inspector) return;
+  inspector.dataset.open = String(open);
+  inspector.inert = !open;
 }
 
 function onShortcut(event) {

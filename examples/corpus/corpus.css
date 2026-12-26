@@ -102,6 +102,7 @@ fieldset legend { padding: 0 0.35rem; }
 @media (max-width: 900px) {
   header { align-items: start; display: block; }
   .actions { justify-content: start; margin-top: 1rem; max-width: none; }
+  .control-group:first-child .control-menu { left: 0; right: auto; }
   .inspector { gap: 1rem; padding: 0 0.75rem; }
   .inspector h2 { margin: 0; font-size: 1rem; line-height: 1.1; }
   .inspector code { display: none; }
@@ -113,31 +114,36 @@ fieldset legend { padding: 0 0.35rem; }
   .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; }
   .control-group { min-width: 0; }
   .control-group > summary { padding-inline: 0.25rem; font-size: 0.68rem; white-space: normal; text-align: center; }
-  .search-dock { grid-template-columns: 1fr; }
-  .search-dock select { grid-column: 1; }
-  .metrics, .hint { position: absolute; margin: 0; }
   .cue-grid { grid-template-columns: 1fr; }
   .motion-studio { left: 0.6rem; right: 0.6rem; width: auto; }
-  .control-group { flex: 1 1 9rem; }
-  .control-menu { left: 0; right: auto; }
+  .control-group:nth-child(2) .control-menu { left: 50%; right: auto; transform: translateX(-50%); }
 }
-@media (max-width: 440px) {
-  main { grid-template-rows: 172px minmax(0, 1fr) 80px; }
-  .search-dock { grid-template-columns: minmax(0, 1fr) 112px; padding: 0.45rem 0.55rem 0.55rem; }
-  .search-dock span { position: absolute; top: 0.45rem; left: 0.55rem; }
-  .search-dock input { grid-column: 1; margin-top: 1rem; }
-  .search-dock select { grid-column: 2; grid-row: 1; align-self: end; margin-top: 1rem; }
+@media (max-width: 1000px), (max-height: 520px) {
+  .search-dock { grid-template-columns: minmax(0, 1fr) 36%; bottom: .75rem; padding: .5rem; }
+  .search-dock input, .search-dock select { min-width: 0; }
+  .search-results { bottom: 7rem; max-height: calc(100% - 8rem); }
+  .search-exit { top: 4.25rem; bottom: auto; }
+  .hint { display: none; }
+  .metrics { top: 1rem; bottom: auto; padding: .4rem .6rem; }
 }
-@media (orientation: landscape) and (max-width: 760px) {
-  main { grid-template-rows: 128px minmax(0, 1fr) 64px; }
-  .inspector { gap: 0.6rem; }
+@media (max-width: 700px) {
+  .metrics { display: none; }
 }
 @media (max-height: 520px) {
-  main { grid-template-rows: 76px minmax(0, 1fr) 56px; }
-  header { padding-bottom: 0.6rem; }
-  header h1 { font-size: 1.5rem; }
-  header p, .legend, .inspector .eyebrow, .inspector code { display: none; }
+  main { grid-template-rows: 60px minmax(0, 1fr) 52px; }
+  header { display: flex; align-items: center; gap: .5rem; padding: 0 .75rem; }
+  header > div:first-child { min-width: 0; }
+  header h1 { margin: 0; font-size: 1.125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  header p, .eyebrow, .legend, .inspector code { display: none; }
+  .actions { margin: 0; flex: 0 0 auto; }
+  .search-dock { padding: 0; border: 0; }
+  .search-dock span { position: absolute; clip-path: inset(50%); }
+  .search-results { bottom: 4rem; max-height: calc(100% - 5rem); }
   .inspector { padding-block: 0.35rem; }
+}
+@media (max-height: 520px) and (max-width: 620px) {
+  header > div:first-child { display: none; }
+  .actions { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
@@ -151,18 +157,6 @@ fieldset legend { padding: 0 0.35rem; }
 /* Keep overlays and controls reachable on compact viewports. */
 [hidden] { display: none !important; }
 .inspector { overflow-y: auto; }
-@media (max-width: 760px) {
-  .control-menu { left: auto; right: 0; max-width: calc(100vw - 1rem); }
-  .control-group:first-child .control-menu { left: 0; right: auto; }
-  .metrics { left: 1rem; right: 1rem; bottom: 11rem; max-width: none; padding: .4rem .6rem; }
-  .hint { display: none; }
-  .search-results { bottom: 10.7rem; }
-  .search-exit { top: 4.25rem; bottom: auto; }
-}
-@media (max-width: 440px) {
-  .metrics { bottom: 8.2rem; font-size: .7rem; }
-  .search-results { bottom: 7.4rem; }
-}
 @media (max-width: 440px) and (min-height: 521px) {
   main { grid-template-rows: 172px minmax(0, 1fr) 120px; }
 }

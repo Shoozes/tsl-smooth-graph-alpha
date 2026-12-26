@@ -1,4 +1,4 @@
-import { createElement as h, StrictMode, useRef, useState } from 'react';
+import { createElement as h, StrictMode, useRef, useState, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ForceGraph2D, ForceGraph3D } from '@ours/forcegraph-tsl/react';
 
@@ -27,9 +27,15 @@ const network = {
 const workerFactory = () =>
   new Worker(new URL('../dist/worker/force-worker-entry.js', location.href), { type: 'module' });
 const stationColor = (n) => (n.id === 1 ? '#ff8751' : '#ffe6bf');
+const stationHeight = () => Math.min(360, Math.floor(window.innerHeight * 0.8));
+function observeViewport(resize) {
+  window.addEventListener('resize', resize);
+  return () => window.removeEventListener('resize', resize);
+}
 
 function Stations() {
   const graph = useRef(null);
+  const height = useSyncExternalStore(observeViewport, stationHeight);
   const [engine, setEngine] = useState('Fixed');
   const [flat, setFlat] = useState(true);
   const [paused, setPaused] = useState(false);
@@ -52,6 +58,12 @@ function Stations() {
     setFlat(!flat);
     setPaused(false);
   }
+  function switchLayout() {
+    const next = engine === 'Fixed' ? 'Local' : engine === 'Local' ? 'Worker' : 'Fixed';
+    setEngine(next);
+    setPaused(false);
+    announce(next === 'Fixed' ? 'Seven stations · Ten connections' : next + ' layout running');
+  }
   return h(
     'section',
     null,
@@ -60,20 +72,18 @@ function Stations() {
       { 'aria-label': 'Station controls' },
       h('button', { onClick: switchView }, flat ? 'Open 3D' : 'Open 2D'),
       h('button', { onClick: () => graph.current.zoomToFit() }, 'Fit'),
-      h(
-        'button',
-        { onClick: () => setEngine(engine === 'Fixed' ? 'Local' : engine === 'Local' ? 'Worker' : 'Fixed') },
-        'Layout · ' + engine
-      ),
+      h('button', { onClick: switchLayout }, 'Layout · ' + engine),
       h('button', { onClick: () => setLocked(!locked) }, locked ? 'Unlock stations' : 'Lock stations'),
       h('button', { onClick: () => selectStation(network.nodes[0]) }, 'Send train'),
       h('button', { onClick: togglePlayback }, paused ? 'Resume' : 'Pause')
     ),
     h(flat ? ForceGraph2D : ForceGraph3D, {
+      // Give each solver its own canvas. Reusing a disposed context can leave WebKit blank.
+      key: engine,
       graphData: network,
       ref: graph,
       enableNodeDrag: !locked,
-      height: 360,
+      height,
       cooldownTicks: engine === 'Fixed' ? 0 : 80,
       workerFactory: engine === 'Worker' ? workerFactory : undefined,
       onEngineStop: () => announce(engine + ' layout complete'),

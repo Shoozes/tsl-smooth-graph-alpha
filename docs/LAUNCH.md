@@ -25,9 +25,11 @@ The [poster](../examples/showcase/films/stills/poster.webp) and all eight previe
 >
 > Eight interactive films, one graph library.
 >
-> ForceGraph TSL now has React components, curved links and a faster layout engine. Every scene comes with source.
+> Every scene comes with source. Try it on your phone or desktop.
+>
+> https://shoozes.github.io/tsl-smooth-graph-alpha/
 
-Attach the portrait film. Add the verified public gallery URL only after deployment.
+The link uses a [Night Shift preview](../examples/showcase/films/stills/night-shift-card.jpg) captured in Chromium at 5.4 seconds with the controls hidden. You can also attach the portrait film.
 
 ## Follow-up draft
 

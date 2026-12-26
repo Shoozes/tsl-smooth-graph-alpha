@@ -54,7 +54,7 @@ root.innerHTML = `
       <canvas id="graph" tabindex="0" aria-label="Interactive force graph with a host-owned bloom render pipeline."></canvas>
       <output id="runtime-status" class="stage-status" data-state="loading" aria-live="polite">Starting render pipeline</output>
     </section>
-    <aside class="node-inspector" data-open="true" aria-label="Post-processing inspector">
+    <aside class="node-inspector" id="bloom-settings" data-open="false" inert aria-label="Post-processing inspector">
       <header class="inspector-header"><div><p class="inspector-kicker">Render pipeline</p><h1>Bloom post shader</h1></div></header>
       <section class="material-controls" aria-label="Bloom uniforms">
         <p class="inspector-summary">A real Three RenderPipeline pass runs after the two batched graph draws. Material emissive and bloom are separate controls.</p>
@@ -73,11 +73,13 @@ root.innerHTML = `
       <span class="gesture-hint"><strong>Wheel</strong> Zoom</span>
       <span class="gesture-hint"><strong>Shift drag</strong> Pan</span>
       <button type="button" data-action="bloom" data-active="true" aria-pressed="true">Bloom on</button>
+      <button type="button" data-action="settings" aria-controls="bloom-settings" aria-expanded="false">Settings</button>
       <button type="button" data-action="effects" data-active="true" aria-pressed="true">HAIO effects on</button>
       <button type="button" data-action="overview">Full overview</button>
     </footer>
   </div>`;
 
+root.querySelector('.rail-links [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 const canvas = document.querySelector('#graph');
 const status = document.querySelector('#runtime-status');
 const telemetry = Object.fromEntries([...document.querySelectorAll('[data-metric]')].map((element) => [element.dataset.metric, element]));
@@ -142,11 +144,11 @@ async function start() {
     });
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
-    telemetry.backend.textContent = forceWebGL ? 'WebGL2 + TSL' : 'WebGPU + TSL';
+    telemetry.backend.textContent = graph.getDiagnostics().backend === 'webgpu' ? 'WebGPU + TSL' : 'WebGL2 + TSL';
     telemetry.backend.dataset.ready = 'true';
     status.textContent = 'Bloom is a host-owned post pass; emissive remains a node material control.';
     status.dataset.state = 'ready';
-    status.dataset.visible = 'true';
+    status.dataset.visible = 'false';
     window.__forcegraphExampleExercise = exerciseExample;
     window.__forcegraphCleanup = cleanup;
     frameRequest = requestAnimationFrame(frame);
@@ -176,6 +178,24 @@ async function start() {
 }
 
 function bindControls() {
+  const settings = document.querySelector('[data-action="settings"]');
+  const panel = document.querySelector('#bloom-settings');
+  function showSettings(open) {
+    panel.inert = !open;
+    panel.dataset.open = String(open);
+    settings.setAttribute('aria-expanded', String(open));
+  }
+  showSettings(!matchMedia('(max-width: 760px), (max-height: 720px)').matches);
+  settings.addEventListener('click', () => {
+    showSettings(panel.inert);
+    if (!panel.inert) panel.querySelector('input').focus({ preventScroll: true });
+  });
+  root.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !panel.inert) {
+      showSettings(false);
+      settings.focus({ preventScroll: true });
+    }
+  });
   document.querySelector('[data-action="overview"]')?.addEventListener('click', () => {
     bloomCameraPristine = true;
     fitCameraToGraph();

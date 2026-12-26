@@ -25,7 +25,7 @@ export function createExampleShell(options) {
         <output id="runtime-status" class="stage-status" data-state="loading" aria-live="polite">Starting renderer</output>
       </section>
 
-      <aside class="node-inspector" data-open="false" aria-label="Selected node inspector">
+      <aside class="node-inspector" data-open="false" inert aria-label="Selected node inspector">
         <header class="inspector-header"><div><p class="inspector-kicker">${config.flowControls ? 'Directional link flow' : config.cameraControls ? 'Camera tween' : 'Selected node'}</p><h1 data-inspector="label">${config.flowControls ? 'Source → target' : 'No selection'}</h1></div><button type="button" class="text-button" data-action="close-inspector">Close</button></header>
         ${options.inspectorContent}
         <dl class="inspector-facts">
@@ -46,4 +46,5 @@ export function createExampleShell(options) {
         <label class="motion-control"><span>Reduced motion</span><input type="checkbox" data-control="reduced-motion" ${options.reducedMotion ? 'checked' : ''}></label>
       </footer>
     </div>`;
+  root.querySelector('.rail-links [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 }

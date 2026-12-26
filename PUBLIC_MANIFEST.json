@@ -2,10 +2,10 @@
   "schema": "public-release-manifest/v1",
   "project": "tsl-smooth-graph",
   "status": "pass",
-  "generated_at_utc": "2026-12-26T01:05:29.696Z",
+  "generated_at_utc": "2026-12-26T01:36:19.319Z",
   "fingerprint_algorithm": "sha256-json-file-table-v1",
   "fingerprint_definition": "SHA256(UTF8(JSON.stringify({schema:\"public-source-content/v1\",files:<ordered path,bytes,sha256 table>}) + \"\\n\"))",
-  "source_fingerprint_sha256": "9ceab284acf987d872770a4aac342dbcefb20e9458579e24edff261157aa2175",
+  "source_fingerprint_sha256": "c0f42a238bcbfe1f76d4e12bb018e47370998e58fa5ac983cf06fd9dee08931d",
   "self_manifest_exclusion": "PUBLIC_MANIFEST.json",
   "manifest_complete": true,
   "verification_exclusions": [
@@ -13,10 +13,10 @@
     "dist",
     "node_modules"
   ],
-  "file_count": 214,
-  "total_file_bytes": 3289893,
+  "file_count": 215,
+  "total_file_bytes": 3574127,
   "scanned_text_files": 199,
-  "binary_ascii_string_scans": 15,
+  "binary_ascii_string_scans": 16,
   "files": [
     {
       "path": ".gitattributes",
@@ -50,8 +50,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 7355,
-      "sha256": "2c1ed55a9a941cca15444173501162bf06e9c0fa9068c94cf6555a32b55c2049"
+      "bytes": 7370,
+      "sha256": "934b52ad73531e3b54f62d1e587f4dbc55fb1b4f774a3378e4ce531ff8cc1df8"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -85,8 +85,8 @@
     },
     {
       "path": "docs/LAUNCH.md",
-      "bytes": 3034,
-      "sha256": "d7b4b51d8b0101c0b45473ff00ca6573b8ccee338c1a69952b5d572d49b3121e"
+      "bytes": 3149,
+      "sha256": "93e9961bf6b98953b1c6b1eacc6d8fad1aeba0ac879d37bd5dbfee3956b12c45"
     },
     {
       "path": "docs/MIGRATION.md",
@@ -135,13 +135,13 @@
     },
     {
       "path": "examples/corpus/corpus.css",
-      "bytes": 11829,
-      "sha256": "bfef9923033472205406a33b41bbe0abb456b458b2ea034e313337b76c66a964"
+      "bytes": 11696,
+      "sha256": "14a299b8fc93a27ba4b363b8799e986a548d37921097adf11a0838197b4988f8"
     },
     {
       "path": "examples/corpus/corpus.js",
-      "bytes": 42875,
-      "sha256": "787da644d46d93fa85305a1de75d604ca9a34a32bf353d3661e838de993f747a"
+      "bytes": 43391,
+      "sha256": "db6ef39e3f0edb194863772ab349ed837a437899bfdecdf3a050a0e6e34d798e"
     },
     {
       "path": "examples/corpus/index.html",
@@ -175,8 +175,8 @@
     },
     {
       "path": "examples/react/stations.js",
-      "bytes": 3125,
-      "sha256": "98fef06315cbda8283dc31796be2c91c7adec21dcfbbb99d5f365ba0c1fb2ca3"
+      "bytes": 3703,
+      "sha256": "a074e47dea9e4755fbc8af84bb5293eb7322046b0541ff36ccfb1c27695e6826"
     },
     {
       "path": "examples/showcase/examples/basic/index.html",
@@ -185,8 +185,8 @@
     },
     {
       "path": "examples/showcase/examples/bloom/bloom.js",
-      "bytes": 13585,
-      "sha256": "07ec3e9c1e58a09323937fa70622656b3502c1b6c9000eff1ceb29e8b789200a"
+      "bytes": 14589,
+      "sha256": "e3862c099c7965b120eec9d41b83654dc69b02e4c30424255f600222af7069cd"
     },
     {
       "path": "examples/showcase/examples/bloom/index.html",
@@ -210,13 +210,13 @@
     },
     {
       "path": "examples/showcase/examples/example.css",
-      "bytes": 12629,
-      "sha256": "441a337e09643ec67678c51abb0e32c2f5186e5891526ab21e82fc3e85783a93"
+      "bytes": 12812,
+      "sha256": "f3d35c639675565e6579e7e7022e73f206988cb27c4b6933f880051efc57d50a"
     },
     {
       "path": "examples/showcase/examples/example.js",
-      "bytes": 58583,
-      "sha256": "a71c2428613a1be624c17417bde2062bda490495c034b8d601b6d0235d7c33b8"
+      "bytes": 58621,
+      "sha256": "a0c24593d45d918578e3e024efe380afcf79ac688cea81ed87162d02110cc064"
     },
     {
       "path": "examples/showcase/examples/expandable/index.html",
@@ -260,8 +260,8 @@
     },
     {
       "path": "examples/showcase/examples/runtime/create-example-shell.js",
-      "bytes": 3296,
-      "sha256": "73c4ec156c975a77141523bc48f3e78c4bed90e9a4d6be5a06c0e3e05ebc681e"
+      "bytes": 3410,
+      "sha256": "4eb875772bf044e10be5084934b8430cab45501f90f112a06e67b03b0f55449a"
     },
     {
       "path": "examples/showcase/examples/runtime/node-spawn-motion.js",
@@ -335,8 +335,8 @@
     },
     {
       "path": "examples/showcase/examples/search-scan/search-scan.css",
-      "bytes": 5840,
-      "sha256": "dd1907e3120ebb592e427c879cfb6a7bd23807366a07286b838507a51f64d064"
+      "bytes": 6599,
+      "sha256": "d018af19d2f899b4b2c4023ef0bd6ea2ba744e75d4cee7456d972f7573f63ea2"
     },
     {
       "path": "examples/showcase/examples/search-scan/search-scan.js",
@@ -407,6 +407,11 @@
       "path": "examples/showcase/films/stills/glass-foundry.webp",
       "bytes": 11884,
       "sha256": "76bf588e55cbe827713903a072c7c639839d6d6510cb3948845a5def6aa1c2b3"
+    },
+    {
+      "path": "examples/showcase/films/stills/night-shift-card.jpg",
+      "bytes": 273869,
+      "sha256": "faa9cd5dc64c59562a037826b6370ba0e8acae8bf1957f30fa3367ecbeb9743e"
     },
     {
       "path": "examples/showcase/films/stills/night-shift.webp",
@@ -485,18 +490,18 @@
     },
     {
       "path": "examples/showcase/showcase-model.js",
-      "bytes": 12445,
-      "sha256": "b786f8f2594e6e6b36c3bb88f8e4e1598c3bbbe1d6f5a8b0df1898c7a48d6b60"
+      "bytes": 12550,
+      "sha256": "f9bce79c1550ca5711f5caea28285b4228a3fde7b770fa3159f0712debe05d42"
     },
     {
       "path": "examples/showcase/showcase.css",
-      "bytes": 8095,
-      "sha256": "7c37fa13d03f0928be9088b55bdaa9292876493956228054185b517de9e0dc51"
+      "bytes": 8117,
+      "sha256": "017112887aacf43a7c0dc4f5e525d34fd4667c7eb92ef54e8a9c6e48526ac42d"
     },
     {
       "path": "examples/showcase/showcase.js",
-      "bytes": 23118,
-      "sha256": "9da883498c3773101214e86e791e19dd7263c8ddb7e7d49d25e311a06b60e4ab"
+      "bytes": 23121,
+      "sha256": "341e059106f1561ea52789f59e28805bfa929e03958d2c81f9391f744206b140"
     },
     {
       "path": "examples/theme/vector-relay.css",
@@ -580,13 +585,13 @@
     },
     {
       "path": "scripts/browser/verify-films.py",
-      "bytes": 9553,
-      "sha256": "c6523de6fab763113c9a1c406ffe4920e2ece86726d50dcde1f0791ac1e7805a"
+      "bytes": 13787,
+      "sha256": "d8365435f7b026a410ed561e5bf8e5eb00e12516881cbe65d3342fdc5888de37"
     },
     {
       "path": "scripts/build-pages.mjs",
-      "bytes": 7759,
-      "sha256": "a965f7734e9de9cc673cbf8e77547c5bd6d2f2fa50d250d176947f7153fb7031"
+      "bytes": 9146,
+      "sha256": "a5c700853193b1750964a66a09fa721ce8c3fdd25656c6cf9346130b3df86458"
     },
     {
       "path": "scripts/build-react.mjs",
@@ -1070,8 +1075,8 @@
     },
     {
       "path": "tests/tooling/pages-build.test.mjs",
-      "bytes": 16567,
-      "sha256": "ff8dbe956ad0b8ed36c9e4b8b792da02ba79e88220115fb56a7028c198087fe5"
+      "bytes": 17992,
+      "sha256": "7ddad199f0daeeaa03035dee66acd91443169435a182a021360529c5d64fc67a"
     },
     {
       "path": "tests/tooling/task-menu.test.mjs",
@@ -1123,6 +1128,15 @@
       "reviewer": "Codex/root",
       "capture_record": "docs/LAUNCH.md",
       "reason": "Synthetic scene rendered locally in Chromium. Inspected for legibility and private details.",
+      "provenance": "synthetic-capture",
+      "review_status": "reviewed"
+    },
+    {
+      "path": "examples/showcase/films/stills/night-shift-card.jpg",
+      "sha256": "faa9cd5dc64c59562a037826b6370ba0e8acae8bf1957f30fa3367ecbeb9743e",
+      "reviewer": "Codex/root",
+      "capture_record": "docs/LAUNCH.md",
+      "reason": "Night Shift rendered locally in Chromium from the synthetic transit scene. Inspected the full preview for legibility and private details.",
       "provenance": "synthetic-capture",
       "review_status": "reviewed"
     },
@@ -1235,82 +1249,27 @@
   "review": {
     "kind": "public-release-candidate",
     "reviewer": "Codex/root",
-    "base_commit": "c6c170a42bf05f366a2e3acec00a581c4a64fee4",
+    "base_commit": "185370c8f4a104576ced484e5ab7351aef649c48",
     "added": [
-      "docs/BENCHMARKS.md",
-      "docs/LAUNCH.md",
-      "docs/MIGRATION.md",
-      "examples/react/index.html",
-      "examples/react/stations.js",
-      "examples/showcase/films/catalog.js",
-      "examples/showcase/films/crowd-test.js",
-      "examples/showcase/films/field-notes.js",
-      "examples/showcase/films/films.css",
-      "examples/showcase/films/glass-foundry.js",
-      "examples/showcase/films/index.html",
-      "examples/showcase/films/kit.js",
-      "examples/showcase/films/night-shift.js",
-      "examples/showcase/films/paper-city.js",
-      "examples/showcase/films/solar-weather.js",
-      "examples/showcase/films/stills/crowd-test.webp",
-      "examples/showcase/films/stills/field-notes.webp",
-      "examples/showcase/films/stills/glass-foundry.webp",
-      "examples/showcase/films/stills/night-shift.webp",
-      "examples/showcase/films/stills/paper-city.webp",
-      "examples/showcase/films/stills/poster.webp",
-      "examples/showcase/films/stills/solar-weather.webp",
-      "examples/showcase/films/stills/switchboard.webp",
-      "examples/showcase/films/stills/tidal-archive.webp",
-      "examples/showcase/films/switchboard.js",
-      "examples/showcase/films/tidal-archive.js",
-      "examples/showcase/films/viewer.js",
-      "scripts/bench/build.mjs",
-      "scripts/bench/original.js",
-      "scripts/bench/run.js",
-      "scripts/bench/run.py",
-      "scripts/bench/stage.js",
-      "scripts/bench/upstream.js",
-      "scripts/browser/verify-films.py",
-      "scripts/build-react.mjs",
-      "source/react/index.ts",
-      "source/react/playback.ts",
-      "source/react/solver.ts",
-      "source/stage/graph.ts",
-      "source/stage/index.ts",
-      "source/stage/particles.ts",
-      "source/stage/shaders.ts",
-      "tests/package/consumer-optional.mjs",
-      "tests/package/consumer-optional.ts",
-      "tests/product/stage.test.ts"
+      "examples/showcase/films/stills/night-shift-card.jpg"
     ],
     "changed": [
-      ".gitignore",
-      "CONTRIBUTING.md",
-      "docs/API.md",
-      "docs/DEPLOYMENT.md",
-      "docs/PACKAGE_EXPORTS.md",
-      "docs/PACKAGE_README.md",
-      "docs/VERIFICATION.md",
-      "examples/showcase/index.html",
-      "package.json",
-      "pnpm-lock.yaml",
-      "public-source.json",
       "README.md",
+      "docs/LAUNCH.md",
+      "examples/corpus/corpus.css",
+      "examples/corpus/corpus.js",
+      "examples/react/stations.js",
+      "examples/showcase/examples/bloom/bloom.js",
+      "examples/showcase/examples/example.css",
+      "examples/showcase/examples/example.js",
+      "examples/showcase/examples/runtime/create-example-shell.js",
+      "examples/showcase/examples/search-scan/search-scan.css",
+      "examples/showcase/showcase-model.js",
+      "examples/showcase/showcase.css",
+      "examples/showcase/showcase.js",
+      "scripts/browser/verify-films.py",
       "scripts/build-pages.mjs",
-      "scripts/check-docs.mjs",
-      "scripts/pack.mjs",
-      "scripts/showcase-server.mjs",
-      "scripts/verify-package.mjs",
-      "source/layout/BarnesHutOctree.ts",
-      "source/layout/ForceLayout.ts",
-      "tests/browser/static-server.test.mjs",
-      "tests/package/consumer-smoke.mjs",
-      "tests/package/public-api-baseline.json",
-      "tests/product/layout-bridge.test.ts",
-      "tests/tooling/package-readme.test.mjs",
-      "tests/tooling/package-review.test.mjs",
-      "tests/tooling/pages-build.test.mjs",
-      "THIRD_PARTY_NOTICES.md"
+      "tests/tooling/pages-build.test.mjs"
     ],
     "proof": [
       "pnpm run check",
@@ -1318,7 +1277,7 @@
       "python scripts/browser/verify-films.py"
     ],
     "checks": [
-      "Ordered inventory, source bounds, path and disclosure checks, byte-matched media approvals, product tests, documentation links and browser journeys."
+      "Public file and media inventory, disclosure checks, product and tooling tests, link preview metadata, documentation links and desktop and mobile browser journeys."
     ]
   },
   "findings_count": 0,
@@ -1328,7 +1287,7 @@
   "limitations": [
     "Bounded pattern checks cannot exclude all private information. No independent human review is claimed.",
     "Original media approvals are retained only for matching files.",
-    "Browser qualification is limited to the tested Chromium environment. Mobile interactions used emulation.",
+    "Browser checks used Chromium and WebKit. Phone and tablet checks used viewport and touch emulation.",
     "No hosted deployment or registry publication is implied. The manifest excludes itself and listed generated roots."
   ]
 }

@@ -60,7 +60,7 @@ const cameraMotion = Object.freeze({
   verticalFovDegrees: 50,
   focusPadding: 2.75,
   focusMinimumDistance: 26,
-  overviewPadding: 1,
+  overviewPadding: 1.12,
   overviewMinimumDistance: 18,
   shoulder: Object.freeze({ x: 12, y: 8, z: 0 })
 });

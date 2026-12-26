@@ -60,18 +60,26 @@ body[data-presentation="true"] :is(.scan-header, .scan-search, .scan-caption, .s
   .scan-search { top: 80px; left: 16px; width: min(280px, calc(100vw - 32px)); }
   .scan-search > label { display: none; }
   .scan-search :is(button, input) { min-height: 44px; }
-  .scan-caption { left: 16px; bottom: 234px; }
+  .scan-caption { left: 16px; bottom: 194px; }
   .scan-caption strong { font-size: 17px; }
   .scan-controls { bottom: max(10px, env(safe-area-inset-bottom)); left: 10px; right: 10px; padding: 9px; }
   .scan-timeline { gap: 7px; }
   .scan-timeline > label { display: none; }
-  .scan-buttons { gap: 5px; }
+  .scan-buttons { gap: 5px; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; }
   .scan-buttons > label, .scan-buttons button, .scan-buttons select { min-height: 44px; }
   .scan-check { margin-left: 4px; }
   .scan-status { font-size: 8px; line-height: 1.5; }
 }
-@media (max-height: 550px) and (min-width: 681px) {
-  .scan-search { top: 80px; }
-  .scan-caption { display: none; }
+@media (max-height: 550px) and (orientation: landscape) {
+  .scan-app { --controls-width: clamp(258px, 38vw, 316px); }
+  body:not([data-presentation="true"]) .scan-stage { left: var(--controls-width); }
+  .scan-header { top: 10px; left: 12px; right: 12px; }
+  .scan-header > div:first-child { display: flex; align-items: baseline; gap: 12px; }
+  h1 { font-size: 16px; margin: 0; }
+  .scan-search { top: 42px; left: 12px; width: calc(var(--controls-width) - 24px); }
+  .scan-search > label, .scan-caption, .scan-timeline > label { display: none; }
+  .scan-controls { bottom: max(6px, env(safe-area-inset-bottom)); left: 8px; right: auto; width: calc(var(--controls-width) - 16px); padding: 7px; }
+  .scan-buttons { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; gap: 5px; }
+  .scan-graphics { gap: 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }

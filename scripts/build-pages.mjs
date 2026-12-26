@@ -9,6 +9,28 @@ const webExtensions = new Set(['.html', '.css', '.js', '.json', '.png', '.jpg', 
 const threeModules = ['three.core.js', 'three.module.js', 'three.tsl.js', 'three.webgpu.js'];
 const addons = ['controls/OrbitControls.js', 'tsl/display/BloomNode.js'];
 
+// Link previews need a public image URL even though the viewer loads all assets relatively.
+const site = 'https://shoozes.github.io/tsl-smooth-graph-alpha/';
+const preview = {
+  title: 'ForceGraph TSL · Eight interactive films',
+  description: 'Reroute a train across a sleeping city, launch a solar flare or fly through 50,000 nodes. Explore every scene in your browser.',
+  image: site + 'showcase/films/stills/night-shift-card.jpg',
+  'image:alt': 'On a night map, bright express tracks arch over a river to bypass a closed station.'
+};
+const shareTags = [
+  '<meta name="twitter:card" content="summary_large_image">',
+  '<meta property="og:type" content="website">',
+  '<meta property="og:site_name" content="ForceGraph TSL">',
+  `<meta property="og:url" content="${site}">`,
+  ...Object.entries(preview).flatMap(([key, value]) => [
+    `<meta property="og:${key}" content="${value}">`,
+    `<meta name="twitter:${key}" content="${value}">`
+  ]),
+  '<meta property="og:image:type" content="image/jpeg">',
+  '<meta property="og:image:width" content="1400">',
+  '<meta property="og:image:height" content="700">'
+].join('\n');
+
 /** Build a relocatable, local-only showcase from explicitly installed inputs. */
 export async function buildPages({ repositoryRoot: root = repositoryRoot, outputDirectory = '.artifacts/pages' } = {}) {
   root = await realpath(root);
@@ -42,10 +64,15 @@ export async function buildPages({ repositoryRoot: root = repositoryRoot, output
   const stage = await mkdtemp(path.join(artifacts, '.pages-build-'));
   const files = [];
   async function emit(relative, bytes) {
+    const name = relative.split(path.sep).join('/');
+    if (name === 'index.html' || name === 'showcase/films/index.html') {
+      const html = bytes.toString('utf8');
+      bytes = Buffer.from(html.replace(/<meta charset="utf-8"\s*\/?>/, tag => tag + '\n' + shareTags + '\n'));
+    }
     const destination = path.join(stage, relative);
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, bytes);
-    files.push({ path: relative.split(path.sep).join('/'), bytes: bytes.length, sha256: sha256(bytes) });
+    files.push({ path: name, bytes: bytes.length, sha256: sha256(bytes) });
   }
   async function copy(file, relative, installedDependency = false) {
     const info = installedDependency ? await lstat(file) : await projectInput(file);

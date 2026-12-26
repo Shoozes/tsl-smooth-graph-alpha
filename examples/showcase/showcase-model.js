@@ -100,12 +100,14 @@ export function basicTreeData() {
     const firstAtDepth = (2 ** depth) - 1;
     const depthWidth = 2 ** depth;
     const slot = index - firstAtDepth;
+    // Subdivide the same span at each level so a partial row stays below its parent.
+    const x = ((slot + 0.5) / depthWidth - 0.5) * 288;
     const parentIndex = Math.floor((index - 1) / 2);
     const id = `tree-${index}`;
     nodes.push({
       id,
       data: { color: [0x3d94ff, 0x7868f7, 0x39c990][depth % 3] },
-      initialPosition: { x: (slot - (depthWidth - 1) / 2) * 24, y: 72 - depth * 30, z: ((index * 13) % 17) - 8 }
+      initialPosition: { x, y: 72 - depth * 30, z: ((index * 13) % 17) - 8 }
     });
     links.push({ id: `tree-link-${index}`, source: parentIndex === 0 ? 'core' : `tree-${parentIndex}`, target: id });
   }

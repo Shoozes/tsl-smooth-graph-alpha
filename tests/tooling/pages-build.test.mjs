@@ -51,6 +51,32 @@ test('Pages export records every shipped byte and excludes development/private i
   ]);
 });
 
+test('the public entry and film viewer include an X card with a local, addressable preview', async () => {
+  const { manifest } = await built;
+  const site = 'https://shoozes.github.io/tsl-smooth-graph-alpha/';
+  for (const file of ['index.html', 'showcase/films/index.html']) {
+    const html = await readFile(path.join(output, file), 'utf8');
+    const head = html.slice(0, html.indexOf('</head>'));
+    const values = new Map([...head.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]+)"/g)]
+      .map(([, key, content]) => [key, content]));
+    assert.equal(values.get('twitter:card'), 'summary_large_image', file);
+    assert.equal(values.get('og:url'), site);
+    for (const field of ['title', 'description', 'image', 'image:alt']) {
+      assert.ok(values.get('og:' + field), field);
+      assert.equal(values.get('twitter:' + field), values.get('og:' + field));
+    }
+    const image = values.get('og:image');
+    assert.ok(image.startsWith(site));
+    const asset = manifest.files.find(entry => entry.path === image.slice(site.length));
+    assert.ok(asset && asset.bytes > 0 && asset.bytes < 5_000_000, image);
+    const jpeg = await readFile(path.join(output, asset.path));
+    assert.equal(jpeg.readUInt16BE(0), 0xffd8);
+    assert.equal(values.get('og:image:type'), 'image/jpeg');
+    assert.equal(values.get('og:image:width'), '1400');
+    assert.equal(values.get('og:image:height'), '700');
+  }
+});
+
 test('every demo resolves its local import graph, CSS, source maps and Worker under a project Pages prefix', async () => {
   const { manifest } = await built;
   const files = new Set(manifest.files.map(file => file.path));

@@ -1,6 +1,6 @@
 # ForceGraph TSL
 
-[Watch the eight interactive films](examples/showcase/films/index.html) · [React migration](docs/MIGRATION.md) · [Measured performance](docs/BENCHMARKS.md) · [Launch materials](docs/LAUNCH.md)
+[Watch the eight interactive films](https://shoozes.github.io/tsl-smooth-graph-alpha/) · [React migration](docs/MIGRATION.md) · [Measured performance](docs/BENCHMARKS.md) · [Launch materials](docs/LAUNCH.md)
 
 ![Night Shift, with two express tracks arching over the closed Central bridge](examples/showcase/films/stills/poster.webp)
 

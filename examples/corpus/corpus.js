@@ -83,6 +83,18 @@ try{
 
 function bindControls(){
   populateMotionControls();
+  // A second menu or a completed command should not cover the graph on a phone.
+  const menus=document.querySelectorAll('[data-control-group]');
+  for(const menu of menus){
+    listen(menu,'toggle',()=>{
+      if(menu.open)for(const other of menus)if(other!==menu)other.open=false;
+    });
+    listen(menu,'click',(event)=>{
+      if(!event.target.closest('button'))return;
+      if(menu.contains(document.activeElement))menu.querySelector('summary').focus({preventScroll:true});
+      menu.open=false;
+    });
+  }
   listen(document.querySelector('[data-center]'),'change',(event)=>{
     overviewCenter=event.target.value;
     clearSearch();showOverview(true);
