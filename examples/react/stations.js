@@ -27,10 +27,35 @@ const network = {
 const workerFactory = () =>
   new Worker(new URL('../dist/worker/force-worker-entry.js', location.href), { type: 'module' });
 const stationColor = (n) => (n.id === 1 ? '#ff8751' : '#ffe6bf');
-const stationHeight = () => Math.min(360, Math.floor(window.innerHeight * 0.8));
+const networkSummary = `${network.nodes.length} stations · ${network.links.length} tracks`;
+function stationHeight() {
+  const { innerWidth: w, innerHeight: h } = window;
+  return w > 900 ? Math.min(480, Math.max(340, h - 377)) : Math.min(360, Math.max(214, h - 380));
+}
 function observeViewport(resize) {
   window.addEventListener('resize', resize);
   return () => window.removeEventListener('resize', resize);
+}
+
+function ExampleCode({ flat, locked, engine }) {
+  const component = flat ? 'ForceGraph2D' : 'ForceGraph3D';
+  return h('aside', { 'aria-label': 'Current React configuration' },
+    h('div', { className: 'file' },
+      h('span', null, 'JSX'), h('a', { href: './stations.js' }, 'Example source ↗')
+    ),
+    h('pre', null,
+      'import { ', h('b', null, component), ' }\nfrom ', h('em', null, "'@ours/forcegraph-tsl/react'"), '\n\n',
+      '<', h('b', null, component), '\n',
+      '  graphData={network}\n',
+      '  nodeLabel=', h('em', null, '"name"'), '\n',
+      '  enableNodeDrag={', h('em', null, String(!locked)), '}\n',
+      '  cooldownTicks={', h('em', null, engine === 'Fixed' ? '0' : '80'), '}\n',
+      engine === 'Worker' ? '  workerFactory={workerFactory}\n' : '',
+      '  onNodeClick={selectStation}\n',
+      '  onLinkClick={sendTrain}\n',
+      '/>'
+    )
+  );
 }
 
 function Stations() {
@@ -40,7 +65,7 @@ function Stations() {
   const [flat, setFlat] = useState(true);
   const [paused, setPaused] = useState(false);
   const [locked, setLocked] = useState(false);
-  const [message, announce] = useState('Seven stations · Ten connections');
+  const [message, announce] = useState(networkSummary);
   function togglePlayback() {
     if (paused) graph.current.resumeAnimation();
     else graph.current.pauseAnimation();
@@ -61,7 +86,7 @@ function Stations() {
   function switchLayout() {
     const next = engine === 'Fixed' ? 'Local' : engine === 'Local' ? 'Worker' : 'Fixed';
     setEngine(next);
-    announce(next === 'Fixed' ? 'Seven stations · Ten connections' : next + ' layout selected');
+    announce(next === 'Fixed' ? networkSummary : next + ' layout selected');
   }
   return h(
     'section',
@@ -72,14 +97,15 @@ function Stations() {
       h('button', { onClick: switchView }, flat ? 'Open 3D' : 'Open 2D'),
       h('button', { onClick: () => graph.current.zoomToFit() }, 'Fit'),
       h('button', { onClick: switchLayout }, 'Layout · ' + engine),
-      h('button', { onClick: () => setLocked(!locked) }, locked ? 'Unlock stations' : 'Lock stations'),
-      h('button', { onClick: () => selectStation(network.nodes[0]) }, 'Send train'),
-      h('button', { onClick: togglePlayback }, paused ? 'Resume' : 'Pause')
+      h('button', { onClick: () => setLocked(!locked), 'aria-pressed': locked }, locked ? 'Unlock stations' : 'Lock stations'),
+      h('button', { className: 'send', onClick: () => selectStation(network.nodes[0]) }, 'Send train'),
+      h('button', { onClick: togglePlayback, 'aria-pressed': paused }, paused ? 'Resume' : 'Pause')
     ),
     h(flat ? ForceGraph2D : ForceGraph3D, {
       graphData: network,
       ref: graph,
       enableNodeDrag: !locked,
+      backgroundColor: '#101013',
       height,
       cooldownTicks: engine === 'Fixed' ? 0 : 80,
       workerFactory: engine === 'Worker' ? workerFactory : undefined,
@@ -93,7 +119,8 @@ function Stations() {
       onLinkClick: sendTrain,
       onNodeDragEnd: (node) => announce('Moved ' + node.name)
     }),
-    h('output', null, message)
+    h('output', null, message),
+    h(ExampleCode, { flat, locked, engine })
   );
 }
 createRoot(document.getElementById('app')).render(h(StrictMode, null, h(Stations)));

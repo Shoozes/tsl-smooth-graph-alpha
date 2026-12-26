@@ -2,10 +2,10 @@
   "schema": "public-release-manifest/v1",
   "project": "tsl-smooth-graph",
   "status": "pass",
-  "generated_at_utc": "2026-12-26T02:10:39.137Z",
+  "generated_at_utc": "2026-12-26T07:46:11.889Z",
   "fingerprint_algorithm": "sha256-json-file-table-v1",
   "fingerprint_definition": "SHA256(UTF8(JSON.stringify({schema:\"public-source-content/v1\",files:<ordered path,bytes,sha256 table>}) + \"\\n\"))",
-  "source_fingerprint_sha256": "a8e0c5a5c9db531849081946cc7dec42e9d0eb3d23af052fa0dcb27f589b10ef",
+  "source_fingerprint_sha256": "23b7a34c2d5d51a4d72b2f260b90f36dd8837c7aa36eb586e7abd9b048e7935b",
   "self_manifest_exclusion": "PUBLIC_MANIFEST.json",
   "manifest_complete": true,
   "verification_exclusions": [
@@ -14,7 +14,7 @@
     "node_modules"
   ],
   "file_count": 216,
-  "total_file_bytes": 3585986,
+  "total_file_bytes": 3611139,
   "scanned_text_files": 200,
   "binary_ascii_string_scans": 16,
   "files": [
@@ -50,8 +50,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 7461,
-      "sha256": "f4cc1dcea3b63f9eba009d17a8b8b2015fe08afd0f46d7caa49dc2c5479c2d35"
+      "bytes": 7543,
+      "sha256": "7b4803cb92aaf4c321ac1464a15e2fb618516165edfcad39781e41cd05144457"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -105,8 +105,8 @@
     },
     {
       "path": "docs/VERIFICATION.md",
-      "bytes": 3913,
-      "sha256": "f850cee2920aa9d8f023e0b1eac2e8f2133520b1a250b5fd722322682d3b5372"
+      "bytes": 4337,
+      "sha256": "31a779ad63bdc576afe9c0239f953fe8882f3080471ca2b751d0781ae365ab5f"
     },
     {
       "path": "docs/VIDEO_REFERENCE_WORKFLOW.md",
@@ -135,8 +135,8 @@
     },
     {
       "path": "examples/corpus/corpus.css",
-      "bytes": 11696,
-      "sha256": "14a299b8fc93a27ba4b363b8799e986a548d37921097adf11a0838197b4988f8"
+      "bytes": 12056,
+      "sha256": "a5cf0f307178b07c26284de35f43819102527b209d1342138eb88a2bbe49ffbe"
     },
     {
       "path": "examples/corpus/corpus.js",
@@ -170,13 +170,13 @@
     },
     {
       "path": "examples/react/index.html",
-      "bytes": 1984,
-      "sha256": "efd444e3cb974eecef2a6f02b2700deb61935c01a434265b424603d87a7b8d72"
+      "bytes": 5967,
+      "sha256": "130af794ed92afd8a1568c6e44ce6d5540932745c9601ca6b729ea275ed48c06"
     },
     {
       "path": "examples/react/stations.js",
-      "bytes": 3570,
-      "sha256": "771da8c9f14059051ab501fe5c612ae6811b6bc3f6f0d7b4072e8c4eb071c8a9"
+      "bytes": 4754,
+      "sha256": "7dda150acdf2fe29ad0e344dfecdd45dabe50bd3aeec9d94f3ea7750e9f71cf8"
     },
     {
       "path": "examples/showcase/examples/basic/index.html",
@@ -185,8 +185,8 @@
     },
     {
       "path": "examples/showcase/examples/bloom/bloom.js",
-      "bytes": 14589,
-      "sha256": "e3862c099c7965b120eec9d41b83654dc69b02e4c30424255f600222af7069cd"
+      "bytes": 14077,
+      "sha256": "fa5c964084cafb897395c137899cfaf75b55010c4b1395d9359008a2d21984a5"
     },
     {
       "path": "examples/showcase/examples/bloom/index.html",
@@ -210,13 +210,13 @@
     },
     {
       "path": "examples/showcase/examples/example.css",
-      "bytes": 12812,
-      "sha256": "f3d35c639675565e6579e7e7022e73f206988cb27c4b6933f880051efc57d50a"
+      "bytes": 10564,
+      "sha256": "ef377241d611173f0052405a9111c0cf01610ed383b0c02ad92c0dcf26ba6eb2"
     },
     {
       "path": "examples/showcase/examples/example.js",
-      "bytes": 58621,
-      "sha256": "a0c24593d45d918578e3e024efe380afcf79ac688cea81ed87162d02110cc064"
+      "bytes": 59117,
+      "sha256": "ca435b610ffdf4b8bd35475f455ab667bda4b69aeeee32db546ac311c3f4ddbd"
     },
     {
       "path": "examples/showcase/examples/expandable/index.html",
@@ -260,8 +260,8 @@
     },
     {
       "path": "examples/showcase/examples/runtime/create-example-shell.js",
-      "bytes": 3410,
-      "sha256": "4eb875772bf044e10be5084934b8430cab45501f90f112a06e67b03b0f55449a"
+      "bytes": 4388,
+      "sha256": "3dc74d8b35f957de47391d5fffab11f8358fe777942b6ea6d0b3362de5add314"
     },
     {
       "path": "examples/showcase/examples/runtime/node-spawn-motion.js",
@@ -335,8 +335,8 @@
     },
     {
       "path": "examples/showcase/examples/search-scan/search-scan.css",
-      "bytes": 6599,
-      "sha256": "d018af19d2f899b4b2c4023ef0bd6ea2ba744e75d4cee7456d972f7573f63ea2"
+      "bytes": 7661,
+      "sha256": "5c1defb6b472f273a49c41881350a3e04eb2564586efee4444a40c3a3af4a066"
     },
     {
       "path": "examples/showcase/examples/search-scan/search-scan.js",
@@ -360,8 +360,8 @@
     },
     {
       "path": "examples/showcase/films/films.css",
-      "bytes": 8069,
-      "sha256": "4d61c0f7b56e6e49b8a05ca704c3669f4ea8acf4873b924da232e8ef2a32b324"
+      "bytes": 13383,
+      "sha256": "91d7326ea5675d53f30a952a2c3d4a69f320b22919387c4bf2f058f36e961a47"
     },
     {
       "path": "examples/showcase/films/glass-foundry.js",
@@ -370,8 +370,8 @@
     },
     {
       "path": "examples/showcase/films/index.html",
-      "bytes": 3971,
-      "sha256": "30cc41f33082542b00b62cf36c1520a709bfed072aa31e6c59be214d2255d19f"
+      "bytes": 7262,
+      "sha256": "00223343f432428623705e1b9d7f50af79ee8a1a74a88bfa6892cfd833b8e991"
     },
     {
       "path": "examples/showcase/films/kit.js",
@@ -455,13 +455,13 @@
     },
     {
       "path": "examples/showcase/films/viewer.js",
-      "bytes": 10883,
-      "sha256": "62e90de4ba0fa30f8bd08b2e96a7d36ac1b2517afae277719afb8157fd4cf7a1"
+      "bytes": 15433,
+      "sha256": "c7becde8f8bde456311ca999e472bd3bad6a11b59c48dcb0bdd31019801af9e5"
     },
     {
       "path": "examples/showcase/index.html",
-      "bytes": 4952,
-      "sha256": "cb79b936df56738f39f009934f148dd451972640bbdf2eed9bf3c6b03479055d"
+      "bytes": 4624,
+      "sha256": "602a6391037eab95cf03c16d81d927acfb3369f7a44492613aa249a738ec7bb4"
     },
     {
       "path": "examples/showcase/media/corpus-atlas.png",
@@ -495,13 +495,13 @@
     },
     {
       "path": "examples/showcase/showcase.css",
-      "bytes": 8117,
-      "sha256": "017112887aacf43a7c0dc4f5e525d34fd4667c7eb92ef54e8a9c6e48526ac42d"
+      "bytes": 6534,
+      "sha256": "5d2ebfd1c059319a9934a1f565533cffce3c8a6bd1255408c7b27af68b4cdec1"
     },
     {
       "path": "examples/showcase/showcase.js",
-      "bytes": 23121,
-      "sha256": "341e059106f1561ea52789f59e28805bfa929e03958d2c81f9391f744206b140"
+      "bytes": 26479,
+      "sha256": "e1bdf8f896bf9539bf0b398a158bd6d75d1bcd8f9642541e5d852cd53417d199"
     },
     {
       "path": "examples/theme/vector-relay.css",
@@ -585,8 +585,8 @@
     },
     {
       "path": "scripts/browser/verify-films.py",
-      "bytes": 20205,
-      "sha256": "c92410bd791c34fd3ba60603da257ccbf7360ac32cba4cfd2084de0ae85f4177"
+      "bytes": 24694,
+      "sha256": "ea60fac1ed9814bd9692e8b872c0c43028d226d53ba4ea8e44a3b3b7d8191ecc"
     },
     {
       "path": "scripts/build-pages.mjs",
@@ -1080,8 +1080,8 @@
     },
     {
       "path": "tests/tooling/pages-build.test.mjs",
-      "bytes": 18439,
-      "sha256": "0ea521b391cc0b5dee3c79e612debe63e5f1a1120edb26b60f3ecfa3f1122221"
+      "bytes": 18692,
+      "sha256": "2fc56f011fc27b7fa6efb80b9b075e61e9f1f992be7e5fd6c123c771f80a111a"
     },
     {
       "path": "tests/tooling/task-menu.test.mjs",
@@ -1254,21 +1254,26 @@
   "review": {
     "kind": "public-release-candidate",
     "reviewer": "Codex/root",
-    "base_commit": "e106a11b7be26495e2b2b54668a6d2aa9a08b38a",
-    "added": [
-      "tests/browser/react-replacement.js"
-    ],
+    "base_commit": "07572811513fccfb5dfd9a7c5fa105c088019269",
+    "added": [],
     "changed": [
       "README.md",
-      "docs/ARCHITECTURE.md",
-      "docs/DEPLOYMENT.md",
-      "docs/MIGRATION.md",
       "docs/VERIFICATION.md",
+      "examples/corpus/corpus.css",
+      "examples/react/index.html",
       "examples/react/stations.js",
-      "scripts/browser/static-server.mjs",
+      "examples/showcase/examples/bloom/bloom.js",
+      "examples/showcase/examples/example.css",
+      "examples/showcase/examples/example.js",
+      "examples/showcase/examples/runtime/create-example-shell.js",
+      "examples/showcase/examples/search-scan/search-scan.css",
+      "examples/showcase/films/films.css",
+      "examples/showcase/films/index.html",
+      "examples/showcase/films/viewer.js",
+      "examples/showcase/index.html",
+      "examples/showcase/showcase.css",
+      "examples/showcase/showcase.js",
       "scripts/browser/verify-films.py",
-      "source/README.md",
-      "source/react/index.ts",
       "tests/tooling/pages-build.test.mjs"
     ],
     "proof": [
@@ -1280,7 +1285,7 @@
       "python scripts/browser/verify-films.py --react firefox"
     ],
     "checks": [
-      "Public file and media inventory, disclosure checks, product and tooling tests, local preview headers, documentation links and React graph replacement and resize in Chromium, Firefox and WebKit."
+      "Public file and media inventory, disclosure checks, product and tooling tests, documentation links, local preview headers, 22 Chromium routes, responsive controls in WebGL2 and WebGPU, and the React station demo across Chromium, Firefox and WebKit."
     ]
   },
   "findings_count": 0,

@@ -131,6 +131,9 @@ test('every demo resolves its local import graph, CSS, source maps and Worker un
     }
     for (const match of html.matchAll(/\b(src|href)="([^"]+)"/g)) {
       if (match[2].startsWith('data:') || match[2].startsWith('#')) continue;
+      // The repository is an outbound navigation link. Runtime assets stay local.
+      if (match[1] === 'href' && match[2] === 'https://github.com/Shoozes/tsl-smooth-graph-alpha' &&
+          /<a\s[^<>]*$/i.test(html.slice(0, match.index))) continue;
       const asset = resolve(match[2], page);
       if (match[1] === 'src' && asset.relative.endsWith('.js')) await visitModule(asset.url);
       if (asset.relative.endsWith('.css')) await visitCss(asset.url);

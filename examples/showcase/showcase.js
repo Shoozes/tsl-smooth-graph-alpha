@@ -17,9 +17,96 @@ const gallery = document.querySelector('[data-example-gallery]');
 if (gallery) {
   gallery.innerHTML = showcaseExamples.map((example) => `
     <a class="example-card" href="./examples/${example.slug}/index.html">
+      ${example.slug === 'search-scan' ? '<img src="./examples/search-scan/media/search-scan-overview.jpg" alt="">' :
+        '<canvas width="600" height="276" aria-hidden="true"></canvas>'}
       <span>${example.index}</span><strong>${example.title}</strong><small>${example.summary}</small>
     </a>`).join('');
+  Array.from(gallery.children).forEach((card, i) => {
+    const preview = card.querySelector('canvas');
+    if (preview) drawExample(preview, showcaseExamples[i]);
+  });
 }
+
+// Small static projections share the demo seeds and avoid a WebGL context per preview.
+function drawExample(preview, { slug, dataset }) {
+  const ctx = preview.getContext('2d');
+  if (!ctx) return;
+  ctx.translate(preview.width / 2, preview.height / 2);
+  if (slug === 'materials') {
+    for (const [x, color] of [[-130, '#72dfb8'], [0, '#a686fe'], [130, '#ff9462']]) {
+      const surface = ctx.createRadialGradient(x - 18, -25, 1, x, 0, 55);
+      surface.addColorStop(0, '#fff');
+      surface.addColorStop(.32, color);
+      surface.addColorStop(.9, '#212737');
+      surface.addColorStop(1, color);
+      ctx.fillStyle = surface;
+      ctx.beginPath();
+      ctx.arc(x, 0, 55, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    return;
+  }
+  const { nodes, links } = datasets[dataset]();
+  const projected = new Map();
+  const factor = { basic: 1.42, flow: 3.2, scale: 1, observatory: 1.6, dynamic: 1, expandable: 1 }[dataset]
+    ?? 1;
+  const scale = slug === 'cinematic' ? 4 : factor;
+  for (const node of nodes) {
+    const { x, y, z } = node.initialPosition;
+    projected.set(node.id, [(x + z * .65) * scale, (z * .22 - y) * scale]);
+  }
+  ctx.beginPath();
+  for (const edge of links) {
+    ctx.moveTo(...projected.get(edge.source));
+    ctx.lineTo(...projected.get(edge.target));
+  }
+  ctx.lineWidth = nodes.length > 50 ? 1 : 2;
+  ctx.strokeStyle = nodes.length > 500 ? '#bdd7ff0a' : '#d1dcff66';
+  ctx.stroke();
+  if (slug === 'bloom') ctx.shadowBlur = 24;
+  for (const node of nodes) {
+    const [x, y] = projected.get(node.id);
+    const color = '#' + nodeColor(node).toString(16).padStart(6, '0');
+    const r = node.id === 'core' ? 14 : nodes.length > 500 ? 2.8 : nodes.length > 50 ? 5 : 8;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.shadowColor = color;
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#ff9564';
+  ctx.lineWidth = 3;
+  if (slug === 'expandable' || slug === 'dynamic') {
+    for (let i = 0; i < (slug === 'dynamic' ? 18 : 6); i++) {
+      const angle = i * Math.PI / 3 + Math.floor(i / 6) * .32;
+      const x = Math.cos(angle) * (70 + 6 * i), y = Math.sin(angle) * (60 + i * 3);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = '#ff956478';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, 8, 0, Math.PI * 2);
+      ctx.fillStyle = i < 6 ? '#ff9564' : '#c1a2f3';
+      ctx.fill();
+    }
+  } else if (slug === 'pinned') {
+    ctx.beginPath();
+    ctx.arc(...projected.get('core'), 19, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
+const options = document.querySelector('.options-panel');
+document.addEventListener('pointerdown', (event) => {
+  if (options.open && !options.contains(event.target)) options.open = false;
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && options.open) {
+    options.open = false;
+    options.querySelector('summary').focus();
+  }
+});
 
 const canvas = document.querySelector('#graph');
 const status = document.querySelector('#runtime-status');
@@ -116,7 +203,7 @@ async function start() {
     window.__forcegraphShowcaseExercise = exerciseShowcase;
     if (metricsTimer === undefined) metricsTimer = window.setInterval(updateMetrics, 300);
     updateMetrics();
-    setStatus('Renderer ready — hover, click, or drag nodes', 'ready');
+    setStatus(matchMedia('(pointer: coarse)').matches ? 'Tap a node to focus or drag to move it' : 'Hover, click, or drag nodes', 'ready');
     await waitForShowcaseSettle();
     const initialPresentation = inspectShowcasePresentation();
     const assertions = {

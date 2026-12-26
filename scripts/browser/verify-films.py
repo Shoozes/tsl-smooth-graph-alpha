@@ -53,6 +53,7 @@ def check_stations(page):
     page.mouse.move(x+28, y+36, steps=4)
     page.get_by_text('Lock stations', exact=True).press('Enter')
     page.get_by_text('Unlock stations', exact=True).wait_for()
+    assert 'enableNodeDrag={false}' in page.locator('pre').inner_text()
     page.mouse.up()
     assert 'Moved Park' in page.locator('output').inner_text()
     page.get_by_text('Send train').click()
@@ -61,6 +62,7 @@ def check_stations(page):
     page.mouse.move(x+40, y+50)
     page.get_by_text('Unlock stations', exact=True).press('Enter')
     page.get_by_text('Lock stations', exact=True).wait_for()
+    assert 'enableNodeDrag={true}' in page.locator('pre').inner_text()
     page.mouse.up()
     assert 'Harbor' in page.locator('output').inner_text(), 'Pan ended as a drag'
     page.get_by_text('Fit', exact=True).click()
@@ -104,6 +106,7 @@ def check_layout_changes(page):
             page.get_by_text('Pause', exact=True).click()
             page.get_by_text('Layout ·').click()
             assert page.get_by_text('Resume', exact=True).is_visible()
+            assert ('workerFactory={workerFactory}' in page.locator('pre').inner_text()) == (engine == 'Worker')
             assert canvas.evaluate('el => el === document.querySelector("canvas")')
             assert page.locator('canvas').count() == 1
             paused = check_visible_graph(page)
@@ -145,6 +148,7 @@ def check_replacements(browser, base, check_demo=False):
         if check_demo:
             page.goto(base+'react/index.html')
             page.get_by_text('Open 3D', exact=True).tap()
+            assert 'ForceGraph3D' in page.locator('pre').inner_text()
             check_visible_graph(page)
             resize_stations(page, 568, 320)
             check_layout_changes(page)
@@ -220,6 +224,12 @@ def check_mobile_gallery(phone, base):
         clusters.tap()
         assert clusters.get_attribute('aria-pressed') == 'true'
         phone.locator('#overview-button').tap()
+        options = phone.locator('.options-panel summary')
+        options.tap()
+        phone.locator('.options-panel[open]').wait_for()
+        phone.keyboard.press('Escape')
+        assert not phone.locator('.options-panel[open]').count()
+        assert options.evaluate('el => el === document.activeElement')
 
 
 def check_landscape_controls(phone, base):
@@ -253,6 +263,15 @@ def check_landscape_controls(phone, base):
     assert settings.evaluate('button => document.activeElement === button')
 
     phone.set_viewport_size({'width': 568, 'height': 320})
+    phone.goto(base+'showcase/examples/flow/index.html?backend=webgl2')
+    phone.wait_for_function('window.__forcegraphProof?.done')
+    inspector = phone.locator('[data-action="inspector"]')
+    assert inspector.get_attribute('aria-expanded') == 'false'
+    inspector.tap()
+    assert phone.locator('[data-action="close-inspector"]').evaluate('button => document.activeElement === button')
+    phone.keyboard.press('Escape')
+    assert inspector.get_attribute('aria-expanded') == 'false'
+    assert inspector.evaluate('button => document.activeElement === button')
     phone.goto(base+'react/index.html')
     phone.wait_for_function("document.querySelector('canvas')?.getContext('webgl2')")
     assert phone.locator('canvas').bounding_box()['height'] <= 320
@@ -271,6 +290,63 @@ def check_landscape_controls(phone, base):
     assert not phone.locator('#scan-query').input_value()
 
 
+def check_inspector_resize(page):
+    panel = page.locator('.node-inspector')
+    toggle = page.locator('[aria-controls="' + panel.get_attribute('id') + '"]')
+    assert toggle.get_attribute('aria-expanded') == 'true'
+    assert page.locator('#graph').evaluate("""canvas => canvas.getBoundingClientRect().right <=
+        document.querySelector('.node-inspector').getBoundingClientRect().left""")
+    panel.locator('button, input').first.focus()
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.wait_for_function("""() => {
+        const tab = document.querySelector('.rail-links [aria-current]').getBoundingClientRect()
+        return document.querySelector('.node-inspector').inert &&
+            tab.left >= document.querySelector('.rail-links').getBoundingClientRect().left && tab.right <= innerWidth
+    }""")
+    assert toggle.evaluate("button => button === document.activeElement && button.ariaExpanded === 'false'")
+    toggle.click()
+    page.set_viewport_size({'width': 390, 'height': 760})
+    page.evaluate('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(1))))')
+    assert toggle.get_attribute('aria-expanded') == 'true', 'Resizing a compact view dismissed a user-opened panel'
+    page.keyboard.press('Escape')
+    page.set_viewport_size({'width': 1440, 'height': 900})
+
+
+def check_film_navigation(page, links):
+    reel = page.locator('#reel a')
+    assert reel.evaluate_all('items=>items.map(el=>el.href)') == links
+    canvas = page.locator('#screen').element_handle()
+    def ready(index):
+        slug = links[index].split('film=')[-1]
+        page.wait_for_function("""slug => document.querySelector('#source').href.endsWith('/'+slug+'.js')
+            && document.querySelector('#story').textContent""", arg=slug)
+        assert reel.nth(index).get_attribute('aria-current') == 'page'
+        assert page.locator('#play').get_attribute('aria-label') == 'Play'
+        assert canvas.evaluate("c => c === document.querySelector('#screen')")
+    try:
+        page.locator('#seek').press('Home')
+        reel.nth(1).click()
+        ready(1)
+        page.go_back()
+        ready(0)
+        page.evaluate("() => { for (const i of [4, 6, 7]) document.querySelectorAll('#reel a')[i].click() }")
+        ready(7)
+        page.locator('#next').click()
+        ready(0)
+        for control in ('#dismiss', '#target'):
+            page.locator('summary').click()
+            page.locator(control).press('Escape')
+            assert page.locator('summary').evaluate('el => document.activeElement === el && !el.parentElement.open')
+        page.keyboard.press('f')
+        assert page.locator('#play').is_visible() and not page.locator('#reel').is_visible()
+        page.keyboard.press('Space')
+        page.wait_for_function("document.querySelector('#play').ariaLabel==='Pause'")
+        page.keyboard.press('Escape')
+        assert page.locator('#focus').evaluate('el => document.activeElement === el && el.ariaPressed === "false"')
+    finally:
+        canvas.dispose()
+
+
 def inspect(browser, base):
     reports = []
     errors = []
@@ -286,6 +362,8 @@ def inspect(browser, base):
     assert len(set(links)) == 8
     page.wait_for_function("Array.from(document.querySelectorAll('#chapters img')).every(el=>el.naturalWidth>0)")
     page.keyboard.press('Escape')
+    check_film_navigation(page, links)
+    print('Filmstrip, history, rapid selection, focus mode and keyboard playback passed', flush=True)
     for url in links:
         page.goto(url+'&time=6')
         page.wait_for_function("document.querySelector('#story').textContent")
@@ -309,7 +387,7 @@ def inspect(browser, base):
         page.wait_for_function("document.querySelector('#play').ariaLabel==='Play'")
         page.locator('#reset').click()
         assert float(page.locator('#seek').input_value()) == 6
-        for w, h in [(390,844),(320,568),(844,390),(1366,768)]:
+        for w, h in [(390,844),(320,568),(480,320),(844,390),(1366,768)]:
             page.set_viewport_size({'width':w,'height':h})
             assert page.evaluate("""()=> document.documentElement.scrollWidth <= innerWidth && document.querySelector('footer').getBoundingClientRect().bottom<=innerHeight+1 &&
             ['#action','#seek','h1','#story','#menu'].every(sel=>{
@@ -340,6 +418,8 @@ def inspect(browser, base):
             page.wait_for_function('key=>window[key]?.done',arg=key)
             proof=page.evaluate('key=>window[key]',key)
             assert proof['status']=='passed',(path,proof.get('error'),proof.get('assertions'))
+            if '/flow/' in path or '/bloom/' in path:
+                check_inspector_resize(page)
         reports.append(path)
         print('Original',path,flush=True)
     page.goto(base+'showcase/examples/search-scan/index.html?backend=canvas2d')

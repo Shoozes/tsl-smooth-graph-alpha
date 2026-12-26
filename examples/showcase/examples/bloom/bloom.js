@@ -10,12 +10,11 @@ import {
   metallicNodeSurface,
   nodeColor
 } from '../../showcase-model.js';
+import { exampleRail, observeExampleLayout } from '../runtime/create-example-shell.js';
 import { showcaseExamples } from '../manifest.js';
 
 const root = document.querySelector('#example-root');
 if (!(root instanceof HTMLElement)) throw new Error('Bloom example root is unavailable.');
-const showcaseBase = new URL('../../', import.meta.url).pathname;
-const examplePath = (slug) => `${showcaseBase}examples/${slug}/index.html`;
 
 let bloomEnabled = true;
 let effectsEnabled = true;
@@ -40,11 +39,7 @@ const markBloomManual = () => { bloomCameraPristine = false; };
 document.body.dataset.uiTheme = 'vector-relay';
 root.innerHTML = `
   <div class="observatory">
-    <aside class="example-rail" aria-label="Showcase examples">
-      <a class="rail-home" href="${showcaseBase}index.html" aria-label="ForceGraph TSL showcase"><span>FG</span><span>TSL</span></a>
-      <p class="rail-heading">Examples</p>
-      <nav class="rail-links">${showcaseExamples.map(({ slug, index, label }) => `<a href="${examplePath(slug)}" ${slug === 'bloom' ? 'aria-current="page"' : ''}><span class="rail-index">${index}</span><span>${label}</span></a>`).join('')}</nav>
-    </aside>
+    ${exampleRail('bloom', showcaseExamples)}
     <header class="telemetry" aria-label="Renderer status">
       <output class="telemetry-chip" data-metric="backend">Starting</output>
       <output class="telemetry-chip" data-metric="fps">-- FPS</output>
@@ -74,12 +69,11 @@ root.innerHTML = `
       <span class="gesture-hint"><strong>Shift drag</strong> Pan</span>
       <button type="button" data-action="bloom" data-active="true" aria-pressed="true">Bloom on</button>
       <button type="button" data-action="settings" aria-controls="bloom-settings" aria-expanded="false">Settings</button>
-      <button type="button" data-action="effects" data-active="true" aria-pressed="true">HAIO effects on</button>
+      <button type="button" data-action="effects" data-active="true" aria-pressed="true">Selection glow on</button>
       <button type="button" data-action="overview">Full overview</button>
     </footer>
   </div>`;
 
-root.querySelector('.rail-links [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 const canvas = document.querySelector('#graph');
 const status = document.querySelector('#runtime-status');
 const telemetry = Object.fromEntries([...document.querySelectorAll('[data-metric]')].map((element) => [element.dataset.metric, element]));
@@ -181,11 +175,13 @@ function bindControls() {
   const settings = document.querySelector('[data-action="settings"]');
   const panel = document.querySelector('#bloom-settings');
   function showSettings(open) {
+    if (!open && panel.contains(document.activeElement)) settings.focus();
     panel.inert = !open;
     panel.dataset.open = String(open);
     settings.setAttribute('aria-expanded', String(open));
   }
-  showSettings(!matchMedia('(max-width: 760px), (max-height: 720px)').matches);
+  const canDock = observeExampleLayout(root, () => showSettings(false));
+  showSettings(canDock());
   settings.addEventListener('click', () => {
     showSettings(panel.inert);
     if (!panel.inert) panel.querySelector('input').focus({ preventScroll: true });
@@ -229,7 +225,7 @@ function toggleEffects() {
   graph.setNodeSurface({ selectionEffect: { enabled: effectsEnabled } });
   const button = document.querySelector('[data-action="effects"]');
   if (button) {
-    button.textContent = effectsEnabled ? 'HAIO effects on' : 'HAIO effects off';
+    button.textContent = effectsEnabled ? 'Selection glow on' : 'Selection glow off';
     button.dataset.active = String(effectsEnabled);
     button.setAttribute('aria-pressed', String(effectsEnabled));
   }

@@ -4,7 +4,7 @@
 
 ![Night Shift, with two express tracks arching over the closed Central bridge](examples/showcase/films/stills/poster.webp)
 
-Run `pnpm run showcase` after the locked install below and open the **ForceGraph films** URL. The interactive examples require HTTP. Pick a crossing, drag the view, or pause and move the timeline. Use Films to change scenes and Info for keyboard selection, performance and links to the original demos.
+Run `pnpm run showcase` after the locked install below and open the **ForceGraph films** URL. The interactive examples require HTTP. Pick a crossing, drag the view, or scrub the timeline. Switch scenes with the filmstrip or **Films**. Press **F** for focus mode, **Space** on the scene to play or pause, and **Esc** to return. **Info** has keyboard selection and performance details.
 
 Deterministic graph layout and batched Three.js rendering for applications that
 own their scene. The package is `@ours/forcegraph-tsl`; this source snapshot is

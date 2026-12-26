@@ -5,52 +5,101 @@ import { planLabelVisibility } from '../../dist/labels/index.js';
 const $ = (s) => document.querySelector(s),
   screen = $('#screen'),
   menu = $('dialog'),
-  seek = $('#seek');
-const query = new URLSearchParams(location.search);
-const index = Math.max(
-    0,
-    films.findIndex((f) => f.slug === query.get('film'))
-  ),
-  film = films[index];
+  seek = $('#seek'),
+  info = $('details'),
+  reel = $('#reel'),
+  main = $('main');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const pad = (n) => String(n).padStart(2, '0');
 const set = (el, value) => {
   if (el.textContent !== value) el.textContent = value;
 };
 const link = (i) => './index.html?film=' + films[(i + films.length) % films.length].slug;
-document.documentElement.style.setProperty('--accent', '#' + film.accent);
-document.title = film.title + ' · ForceGraph TSL';
-set($('h1'), film.title);
-set($('#topic'), film.topic);
-set($('#number'), pad(index + 1) + ' / 08');
-$('#source').href = './' + film.slug + '.js';
-set($('#action'), film.action);
+const controlsForScene = [seek, $('#play'), $('#action'), $('#reset'), $('#apply'), $('#target')];
+let index, film, model, renderer, scene, generation = 0;
+let running = false, resumeOnClose = false, autoplay = true, time = 0;
 for (const [i, f] of films.entries()) {
   const a = document.createElement('a'),
+    still = document.createElement('span'),
     img = document.createElement('img'),
+    title = document.createElement('span'),
     tag = document.createElement('span');
   a.href = link(i);
-  if (i === index) a.setAttribute('aria-current', 'page');
+  a.style.setProperty('--tint', '#' + f.accent);
+  a.dataset.index = i;
+  still.className = 'still';
   img.alt = '';
-  img.loading = 'lazy';
   img.src = './stills/' + f.slug + '.webp';
-  tag.className = 'tag';
+  still.append(img);
+  title.className = 'film-name';
   tag.textContent = pad(i + 1);
-  a.append(img, tag, f.title);
-  $('#chapters').append(a);
+  title.append(tag, f.title);
+  a.append(still, title);
+  reel.append(a);
+  $('#chapters').append(a.cloneNode(true));
 }
+function selectFilm(event) {
+  const a = event.target.closest('a[data-index]');
+  if (!a || dead || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (menu.open) menu.close();
+  if (index !== Number(a.dataset.index)) navigate(a.href);
+}
+reel.onclick = $('#chapters').onclick = selectFilm;
+function navigate(href) {
+  if (dead) return location.assign(href);
+  history.pushState(null, '', href);
+  loadScene();
+}
+window.addEventListener('popstate', () => {
+  if (dead) location.reload();
+  else loadScene();
+});
+$('#prev').onclick = () => navigate(link(index - 1));
+$('#next').onclick = () => navigate(link(index + 1));
 $('#menu').onclick = () => {
-  menu.showModal();
+  info.open = false;
+  resumeOnClose = running;
   stop();
+  menu.showModal();
+  menu.querySelector('[aria-current]').scrollIntoView({ block: 'nearest' });
 };
 $('#close').onclick = () => menu.close();
-$('#prev').onclick = () => location.assign(link(index - 1));
-$('#next').onclick = () => location.assign(link(index + 1));
-let running = !motion.matches && !query.has('time'),
-  time = query.has('time') ? Math.min(12, Math.max(0, Number(query.get('time')) || 0)) : motion.matches ? 6 : 0;
-let renderer,
-  model,
-  raf = 0,
+menu.onclose = () => {
+  if (resumeOnClose) play();
+  resumeOnClose = false;
+};
+menu.onclick = (e) => {
+  if (e.target !== menu) return;
+  const rect = menu.getBoundingClientRect();
+  if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) menu.close();
+};
+function dismissInfo() {
+  info.open = false;
+  $('summary').focus();
+}
+$('#dismiss').onclick = dismissInfo;
+document.addEventListener('pointerdown', (e) => {
+  if (info.open && !info.contains(e.target)) info.open = false;
+});
+info.onfocusout = (e) => {
+  if (e.relatedTarget && !info.contains(e.relatedTarget)) info.open = false;
+};
+function focusMode() {
+  info.open = false;
+  const active = main.classList.toggle('focused');
+  $('#focus').setAttribute('aria-pressed', String(active));
+  $('#focus').title = active ? 'Exit focus mode (Esc)' : 'Focus mode (F)';
+  (active ? screen : $('#focus')).focus({ preventScroll: true });
+  resize();
+  if (!active) alignReel();
+}
+function alignReel() {
+  const selected = reel.children[index];
+  reel.scrollLeft = selected.offsetLeft - (reel.clientWidth - selected.offsetWidth) / 2;
+}
+
+let raf = 0,
   last = 0,
   w = 1,
   h = 1,
@@ -62,14 +111,13 @@ let renderer,
 let frames = 0,
   epoch = 0,
   slow = 0;
-const scene = new T.Scene(),
-  camera = new T.PerspectiveCamera(38, 1, 0.05, 350);
+const camera = new T.PerspectiveCamera(38, 1, 0.05, 350);
 const stack = $('#labels'),
   labels = [],
   p = new T.Vector3(),
   target = new T.Vector3();
 function controls() {
-  set($('#play'), running ? 'Ⅱ' : '▶');
+  $('#play').title = running ? 'Pause (Space)' : 'Play (Space)';
   $('#play').setAttribute('aria-label', running ? 'Pause' : 'Play');
 }
 function stop() {
@@ -84,7 +132,7 @@ function request() {
   if (!raf && running && !document.hidden && !dead) raf = requestAnimationFrame(tick);
 }
 function play() {
-  if (dead) return;
+  if (dead || !model || menu.open) return;
   running = true;
   last = 0;
   controls();
@@ -114,17 +162,18 @@ function tick(now) {
 }
 function layoutLabels(items) {
   const candidates = [];
+  if (main.classList.contains('focused')) items = [];
   for (const [i, item] of items.entries()) {
     p.copy(item).project(camera);
     const x = ((1 + p.x) * w) / 2 + 6,
       y = ((1 - p.y) * h) / 2 - 20;
     const width = item.text.length * 7.8 + 27;
     if (
-      (w > 850 && x < w * 0.57 && y > h * 0.54) ||
+      (x < w * 0.6 && y > h - 245) ||
       x < 8 ||
       x + width > w - 8 ||
       y < 72 ||
-      y > h - (w <= 850 ? 248 : 150) ||
+      y > h - (w <= 700 ? 246 : 150) ||
       Math.abs(p.z) > 1
     )
       continue;
@@ -164,10 +213,11 @@ function render() {
       .add(target);
     camera.up.set(0, 1, 0);
     camera.lookAt(target);
-    camera.setViewOffset(w, h, 0, Math.round(h * (mobile ? 0.105 : 0.035)), w, h);
+    camera.setViewOffset(w, h, 0, Math.round(h * (main.classList.contains('focused') ? 0 : mobile ? 0.105 : 0.035)), w, h);
     camera.updateMatrixWorld();
     model.layer?.resize(w, h, ratio);
     renderer.render(scene, camera);
+    sync?.drawImage(screen, 0, 0, 1, 1, 0, 0, 1, 1);
     layoutLabels(frame.labels ?? []);
     set($('#story'), frame.story);
     set($('#action'), frame.action ?? film.action);
@@ -178,14 +228,23 @@ function render() {
     failure(error);
   }
 }
+let sync;
 function resize(reset = true) {
   if (!renderer || dead) return;
   w = screen.clientWidth;
   h = screen.clientHeight;
   if (!w || !h) return;
   if (reset) ratio = Math.min(devicePixelRatio, 2, Math.max(1, Math.sqrt(3200000 / (w * h))));
-  renderer.setPixelRatio(ratio);
-  renderer.setSize(w, h, false);
+  if (screen.width !== Math.floor(w * ratio) || screen.height !== Math.floor(h * ratio) ||
+      ratio !== renderer.getPixelRatio()) {
+    // Windows WebKit may display a stale frame after resizing an active WebGL canvas.
+    if (!sync && renderer.info.render.frame && navigator.platform === 'Win32' && navigator.vendor === 'Apple Computer, Inc.') {
+      const pixel = document.createElement('canvas');
+      pixel.width = pixel.height = 1;
+      sync = pixel.getContext('2d');
+    }
+    renderer.setDrawingBufferSize(w, h, ratio);
+  }
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   render();
@@ -214,7 +273,10 @@ function failure(error) {
   fallback.href = '../examples/search-scan/index.html?backend=canvas2d';
   fallback.textContent = 'Open Search scan →';
   notice.append(fallback);
-  for (const el of [seek, $('#play'), $('#action'), $('#reset')]) el.disabled = true;
+  for (const el of [...controlsForScene, $('#focus')]) el.disabled = true;
+  main.classList.remove('focused');
+  stack.replaceChildren();
+  set($('#stats'), 'Scene unavailable');
   screen.style.visibility = 'hidden';
   screen.parentElement.style.background = 'center / cover url("./stills/' + film.slug + '.webp")';
 }
@@ -244,7 +306,15 @@ screen.onkeydown = (e) => {
   }
 };
 document.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !menu.open && !['BUTTON', 'INPUT', 'SUMMARY', 'A'].includes(e.target.tagName)) {
+  if (menu.open || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'Escape') {
+    if (info.open) dismissInfo();
+    else if (main.classList.contains('focused')) focusMode();
+    return;
+  }
+  if (e.target.tagName === 'SELECT') return;
+  if (e.code === 'KeyF' && !dead && !e.repeat) focusMode();
+  if (e.code === 'Space' && !['BUTTON', 'INPUT', 'SUMMARY', 'A'].includes(e.target.tagName)) {
     e.preventDefault();
     $('#play').click();
   }
@@ -309,33 +379,85 @@ document.addEventListener('visibilitychange', () => {
     raf = 0;
   } else request();
 });
-addEventListener('resize', () => resize());
+addEventListener('resize', () => {
+  resize();
+  alignReel();
+});
+$('#focus').onclick = focusMode;
+$('#apply').onclick = () => {
+  const i = Number($('#target').value);
+  action({ kind: 'node', index: model.targetIndex?.(i) ?? i });
+  info.open = false;
+  screen.focus();
+};
+function retire() {
+  model?.layer?.dispose();
+  model = undefined;
+  if (scene) release(scene);
+  scene = undefined;
+}
 addEventListener('pagehide', (e) => {
   if (e.persisted) return;
   stop();
   dead = true;
-  model?.layer?.dispose();
-  release(scene);
+  retire();
   renderer?.dispose();
 });
-try {
-  controls();
-  renderer = new T.WebGLRenderer({ canvas: screen, antialias: true, powerPreference: 'high-performance' });
-  renderer.debug.onShaderError = (gl, program, vs, fs) =>
-    failure(new Error(gl.getShaderInfoLog(vs) || gl.getShaderInfoLog(fs) || 'Shader compilation failed.'));
-  screen.addEventListener('webglcontextlost', () => failure(new Error('Graphics context lost. Reload to retry.')));
-  const { create } = await film.load();
-  model = create(scene);
-  for (const [id, title] of model.targets.entries()) $('#target').add(new Option(title, String(id)));
-  $('#apply').onclick = () => {
-    const i = Number($('#target').value);
-    action({ kind: 'node', index: model.targetIndex?.(i) ?? i });
-    $('details').open = false;
-    screen.focus();
-  };
-  $('#notice').hidden = true;
-  resize();
-  request();
-} catch (e) {
-  failure(e);
+
+async function loadScene() {
+  const requestId = ++generation;
+  const query = new URLSearchParams(location.search);
+  index = Math.max(0, films.findIndex((f) => f.slug === query.get('film')));
+  film = films[index];
+  // Keep the playback choice even if another film is selected while this one loads.
+  if (model) autoplay = running || resumeOnClose;
+  resumeOnClose = false;
+  if (menu.open) menu.close();
+  info.open = false;
+  stop();
+  pointers.clear();
+  retire();
+  for (const el of controlsForScene) el.disabled = true;
+  $('#target').replaceChildren();
+  for (const label of labels) label.hidden = true;
+  document.documentElement.style.setProperty('--accent', '#' + film.accent);
+  document.title = film.title + ' · ForceGraph TSL';
+  set($('h1'), film.title);
+  set($('#topic'), film.topic);
+  set($('#number'), pad(index + 1) + ' / ' + pad(films.length));
+  set($('#story'), '');
+  set($('#action'), film.action);
+  $('#source').href = './' + film.slug + '.js';
+  for (const group of [reel, $('#chapters')]) {
+    group.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    group.children[index].setAttribute('aria-current', 'page');
+  }
+  alignReel();
+  $('#notice').hidden = false;
+  try {
+    if (!renderer) {
+      renderer = new T.WebGLRenderer({ canvas: screen, antialias: true, powerPreference: 'high-performance' });
+      renderer.debug.onShaderError = (gl, program, vs, fs) =>
+        failure(new Error(gl.getShaderInfoLog(vs) || gl.getShaderInfoLog(fs) || 'Shader compilation failed.'));
+      screen.addEventListener('webglcontextlost', () => failure(new Error('Graphics context lost. Reload to retry.')));
+      resize();
+    }
+    const { create } = await film.load();
+    if (requestId !== generation || dead) return;
+    scene = new T.Scene();
+    model = create(scene);
+    for (const [id, title] of model.targets.entries()) $('#target').add(new Option(title, String(id)));
+    for (const el of controlsForScene) el.disabled = false;
+    $('#notice').hidden = true;
+    time = query.has('time') ? Math.min(12, Math.max(0, Number(query.get('time')) || 0)) : motion.matches ? 6 : 0;
+    zoom = 1;
+    yaw = tilt = slow = 0;
+    resize(false);
+    if (autoplay && !query.has('time') && !motion.matches && !menu.open) play();
+    else stop();
+  } catch (error) {
+    if (requestId === generation && !dead) failure(error);
+  }
 }
+
+await loadScene();

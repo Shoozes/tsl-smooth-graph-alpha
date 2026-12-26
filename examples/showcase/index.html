@@ -19,13 +19,13 @@
   </head>
   <body data-ui-theme="vector-relay">
     <main class="showcase-shell">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="brand" href="./films/index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 26 14 6h13M10 16h12" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="5" cy="26" r="3.5"/><circle cx="14" cy="6" r="3.5"/><circle cx="27" cy="6" r="3.5"/><circle cx="10" cy="16" r="3.5"/><circle cx="22" cy="16" r="3.5"/></svg>ForceGraph <span>TSL</span></a>
+        <div><a href="./films/index.html">Films</a><a href="./index.html" aria-current="page">Examples</a><a href="../react/index.html">React guide</a><a href="https://github.com/Shoozes/tsl-smooth-graph-alpha">GitHub ↗</a></div>
+      </nav>
       <header class="masthead">
-        <div>
-          <p class="eyebrow">@ours/forcegraph-tsl</p>
-          <h1>Graph behavior, on display.</h1>
-          <p class="lede">An interactive exhibit of nodes, links, layout, and state change driven by the package.</p>
-        </div>
-        <div class="masthead-actions"><a href="./films/index.html">Watch interactive films</a><a href="#examples">Browse examples</a><output id="runtime-status" class="runtime-status" data-state="loading">Starting renderer</output></div>
+        <h1>Graph playground</h1>
+        <a href="#examples">Browse examples ↓</a>
       </header>
 
       <section class="stage" aria-label="Interactive force graph showcase">
@@ -37,7 +37,7 @@
         </aside>
         <aside class="control-dock" aria-label="Showcase controls" data-presentation-state="ready">
           <div class="scenario-control">
-            <p class="control-label">Scenario</p>
+            <output id="runtime-status" class="runtime-status" data-state="loading">Starting renderer</output>
             <div class="button-row scenario-row" role="group" aria-label="Scenario">
               <button type="button" data-dataset="basic" aria-pressed="true">Basic tree</button>
               <button type="button" data-dataset="clusters" aria-pressed="false">Clusters</button>
@@ -70,14 +70,11 @@
         </aside>
       </section>
 
-      <section class="caption-grid" aria-label="Showcase notes">
-        <article><h2>Interactive</h2><p>Hover, click to enter a node world, restore the overview, and drag nodes. Expand branch demonstrates a topology patch and a cancellable pop-in motion.</p></article>
-        <article><h2>Stateful</h2><p>Theme, focus, and metallic-surface controls update shared GPU uniforms without replacing materials.</p></article>
-        <article><h2>Inspectable</h2><p>Live diagnostics expose the selected backend, graph size, draw-call shape, transform path, and the 1k scale data lane.</p></article>
-      </section>
-
       <section id="examples" class="example-gallery" aria-labelledby="examples-title">
-        <div class="gallery-heading"><div><p class="eyebrow">Example gallery</p><h2 id="examples-title">One capability per stage.</h2></div><p>Standalone routes, one shared runtime, and the real package behind every frame.</p></div>
+        <div class="gallery-heading">
+          <h2 id="examples-title">Examples</h2>
+          <a href="../corpus/index.html">Explore Corpus Atlas ↗</a>
+        </div>
         <div class="example-grid" data-example-gallery></div>
       </section>
     </main>

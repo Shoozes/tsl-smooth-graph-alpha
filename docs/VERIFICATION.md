@@ -28,7 +28,11 @@ reduced motion in a real browser before claiming that example qualified.
 The example uses demand rendering; measure graph draw calls separately from
 Three's internal clock, which can continue requesting frames while visible.
 
-With Python Playwright and Chromium installed, run `pnpm run build:pages` followed by `python scripts/browser/verify-films.py`. This optional browser check serves the export under a path prefix and exercises all films, the React example, original routes and a simulated unavailable WebGL context. The station test inspects particle draws after a pause longer than a train journey, changes drag permissions during pointer capture and picks both edge stations after a narrow resize.
+With Python Playwright and Chromium installed, run `pnpm run build:pages` followed by `python scripts/browser/verify-films.py`. This optional browser check serves the export under a path prefix and exercises all films, the React example, original routes and a simulated unavailable WebGL context.
+
+- The film checks cover rapid scene changes, browser history, focus mode, paused playback, Escape from the target picker and controls at 480 × 320.
+- Data Flow and Bloom resize from desktop to portrait. The active example must stay visible and the inspector must release focus to its toggle when it loses its side column. A panel opened on a phone stays open as the available height changes.
+- The station test checks the live JSX sample, inspects particle draws after a pause longer than a train journey, changes drag permissions during pointer capture and picks both edge stations after a narrow resize.
 
 For a focused React check after the same build, run `python scripts/browser/verify-films.py --react webkit`. Choose `chromium`, `firefox` or `webkit` from the installed Playwright browsers. This runs the station demo and a [separate React consumer](../tests/browser/react-replacement.js) bundled in memory. It checks visible graph pixels across portrait and landscape sizes, compares paused and completed layouts, and exercises same-size data replacement, recovery after invalid input and Worker disposal. Touch and viewport emulation leave physical phone testing open.
 

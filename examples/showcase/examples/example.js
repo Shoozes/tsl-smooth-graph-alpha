@@ -25,7 +25,7 @@ import {
   subtract,
   zoomCameraPose
 } from './runtime/camera-controls.js';
-import { createExampleShell } from './runtime/create-example-shell.js';
+import { createExampleShell, observeExampleLayout } from './runtime/create-example-shell.js';
 import { createNodeSpawnMotion } from './runtime/node-spawn-motion.js';
 import { createResponsiveFramer } from './runtime/responsive-framing.js';
 import { createFpsTelemetry, createStatusController } from './runtime/status-and-telemetry.js';
@@ -103,6 +103,7 @@ const canvas = document.querySelector('#graph');
 const status = document.querySelector('#runtime-status');
 const telemetry = Object.fromEntries([...document.querySelectorAll('[data-metric]')].map((element) => [element.dataset.metric, element]));
 const inspector = document.querySelector('.node-inspector');
+const canDockInspector = observeExampleLayout(root, () => setInspectorOpen(false));
 const inspectorFields = Object.fromEntries([...document.querySelectorAll('[data-inspector]')].map((element) => [element.dataset.inspector, element]));
 const statusController = createStatusController(status);
 const fpsTelemetry = createFpsTelemetry(telemetry.fps);
@@ -342,6 +343,10 @@ function performAction(action) {
   if (action === 'direction') toggleFlowDirection();
   if (action === 'walk') toggleFlowWalk();
   if (action === 'effects') toggleSelectionEffects();
+  if (action === 'inspector') {
+    setInspectorOpen(inspector.inert);
+    if (!inspector.inert) inspector.querySelector('[data-action="close-inspector"]').focus();
+  }
   if (action === 'close-inspector') setInspectorOpen(false);
   updateMetrics();
 }
@@ -370,7 +375,7 @@ async function resetData() {
   if (layoutRunning) graph.restartLayout();
   selectedNodeId = 'core';
   graph.setSelection(['core']);
-  setInspectorOpen(kind === 'materials' || kind === 'flow' || kind === 'cinematic');
+  setInspectorOpen(['materials', 'flow', 'cinematic'].includes(kind) && canDockInspector());
   updateInspector();
   updateFlowWalkUi();
   queueOverview();
@@ -550,7 +555,7 @@ function toggleSelectionEffects() {
   graph.setNodeSurface(surface);
   const button = document.querySelector('[data-action="effects"]');
   if (button) {
-    button.textContent = enabled ? 'HAIO effects on' : 'HAIO effects off';
+    button.textContent = enabled ? 'Selection glow on' : 'Selection glow off';
     button.dataset.active = String(enabled);
     button.setAttribute('aria-pressed', String(enabled));
   }
@@ -1243,16 +1248,19 @@ function updateInspector() {
 
 function setInspectorOpen(open) {
   if (!inspector) return;
+  const toggle = document.querySelector('[data-action="inspector"]');
+  if (!open && inspector.contains(document.activeElement)) toggle.focus();
+  toggle.setAttribute('aria-expanded', String(open));
   inspector.dataset.open = String(open);
   inspector.inert = !open;
 }
 
 function onShortcut(event) {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.target instanceof Element && event.target.matches('input, button, a')) return;
+  if (event.key === 'Escape') setInspectorOpen(false);
+  if (event.target instanceof Element && event.target.matches('input, button, a, select')) return;
   if (event.key.toLowerCase() === 'r') performAction('reset');
   if (event.key.toLowerCase() === 'f') performAction('focus');
-  if (event.key === 'Escape') setInspectorOpen(false);
 }
 
 function cancelPops(settle = false) {
@@ -1392,7 +1400,7 @@ function actionLabel(action) {
     flow: flowRunning ? 'Pause flow' : 'Run flow',
     direction: 'Reverse flow',
     walk: flowWalkState.running ? 'Stop walk' : flowWalkState.completed ? 'Replay walk' : 'Play walk',
-    effects: 'HAIO effects on'
+    effects: 'Selection glow on'
   })[action];
 }
 
