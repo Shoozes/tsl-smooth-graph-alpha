@@ -28,7 +28,9 @@ reduced motion in a real browser before claiming that example qualified.
 The example uses demand rendering; measure graph draw calls separately from
 Three's internal clock, which can continue requesting frames while visible.
 
-With Python Playwright and Chromium installed, run `pnpm run build:pages` followed by `python scripts/browser/verify-films.py`. This optional Windows journey checks the exported site under a path prefix, including all films, the React example, original routes and a simulated unavailable WebGL context. The station test inspects actual particle draws after a pause longer than a train journey, changes drag permissions during pointer capture and picks both edge stations after a narrow resize. Emulated touch and viewport changes do not establish physical phone support.
+With Python Playwright and Chromium installed, run `pnpm run build:pages` followed by `python scripts/browser/verify-films.py`. This optional browser check serves the export under a path prefix and exercises all films, the React example, original routes and a simulated unavailable WebGL context. The station test inspects particle draws after a pause longer than a train journey, changes drag permissions during pointer capture and picks both edge stations after a narrow resize.
+
+For a focused React check after the same build, run `python scripts/browser/verify-films.py --react webkit`. Choose `chromium`, `firefox` or `webkit` from the installed Playwright browsers. This runs the station demo and a [separate React consumer](../tests/browser/react-replacement.js) bundled in memory. It checks visible graph pixels across portrait and landscape sizes, compares paused and completed layouts, and exercises same-size data replacement, recovery after invalid input and Worker disposal. Touch and viewport emulation leave physical phone testing open.
 
 For presentation changes, start `pnpm run showcase` and use an actual local
 browser. Record browser version, viewport, renderer backend, selected route,

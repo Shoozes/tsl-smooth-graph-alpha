@@ -2,10 +2,10 @@
   "schema": "public-release-manifest/v1",
   "project": "tsl-smooth-graph",
   "status": "pass",
-  "generated_at_utc": "2026-12-26T01:36:19.319Z",
+  "generated_at_utc": "2026-12-26T02:10:39.137Z",
   "fingerprint_algorithm": "sha256-json-file-table-v1",
   "fingerprint_definition": "SHA256(UTF8(JSON.stringify({schema:\"public-source-content/v1\",files:<ordered path,bytes,sha256 table>}) + \"\\n\"))",
-  "source_fingerprint_sha256": "c0f42a238bcbfe1f76d4e12bb018e47370998e58fa5ac983cf06fd9dee08931d",
+  "source_fingerprint_sha256": "a8e0c5a5c9db531849081946cc7dec42e9d0eb3d23af052fa0dcb27f589b10ef",
   "self_manifest_exclusion": "PUBLIC_MANIFEST.json",
   "manifest_complete": true,
   "verification_exclusions": [
@@ -13,9 +13,9 @@
     "dist",
     "node_modules"
   ],
-  "file_count": 215,
-  "total_file_bytes": 3574127,
-  "scanned_text_files": 199,
+  "file_count": 216,
+  "total_file_bytes": 3585986,
+  "scanned_text_files": 200,
   "binary_ascii_string_scans": 16,
   "files": [
     {
@@ -50,8 +50,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 7370,
-      "sha256": "934b52ad73531e3b54f62d1e587f4dbc55fb1b4f774a3378e4ce531ff8cc1df8"
+      "bytes": 7461,
+      "sha256": "f4cc1dcea3b63f9eba009d17a8b8b2015fe08afd0f46d7caa49dc2c5479c2d35"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -70,8 +70,8 @@
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "bytes": 2081,
-      "sha256": "adcfaef1a3028f06110183557881aa037f4ae497ff0d719845ce06384ce4ab7c"
+      "bytes": 2332,
+      "sha256": "73517db3a0aea373cbcc4498f21f9ad2c8fa5256d6fb99a5846fc4d35ad05b95"
     },
     {
       "path": "docs/BENCHMARKS.md",
@@ -80,8 +80,8 @@
     },
     {
       "path": "docs/DEPLOYMENT.md",
-      "bytes": 6559,
-      "sha256": "01545690614b2bc6b10ff7258c7e6ccb3762c34db2fcaf3083322473550df15c"
+      "bytes": 6702,
+      "sha256": "f9f10b09be43c672f5a7c305a156596523cb0d6a35089a6764fd9809c73b2e98"
     },
     {
       "path": "docs/LAUNCH.md",
@@ -90,8 +90,8 @@
     },
     {
       "path": "docs/MIGRATION.md",
-      "bytes": 8141,
-      "sha256": "3bbddd9d3183881b219b0e003ffff6cce041634d1acc99e6e332de0aa2287c56"
+      "bytes": 8394,
+      "sha256": "195ce779855df398facb6d12db4daf5f05418d8374463b7949d09e99dadcdb4e"
     },
     {
       "path": "docs/PACKAGE_EXPORTS.md",
@@ -105,8 +105,8 @@
     },
     {
       "path": "docs/VERIFICATION.md",
-      "bytes": 3432,
-      "sha256": "a008b2881c8b08d5d7757b90008f0a731347cadce33cd079bc30ce4ea26688a7"
+      "bytes": 3913,
+      "sha256": "f850cee2920aa9d8f023e0b1eac2e8f2133520b1a250b5fd722322682d3b5372"
     },
     {
       "path": "docs/VIDEO_REFERENCE_WORKFLOW.md",
@@ -175,8 +175,8 @@
     },
     {
       "path": "examples/react/stations.js",
-      "bytes": 3703,
-      "sha256": "a074e47dea9e4755fbc8af84bb5293eb7322046b0541ff36ccfb1c27695e6826"
+      "bytes": 3570,
+      "sha256": "771da8c9f14059051ab501fe5c612ae6811b6bc3f6f0d7b4072e8c4eb071c8a9"
     },
     {
       "path": "examples/showcase/examples/basic/index.html",
@@ -580,13 +580,13 @@
     },
     {
       "path": "scripts/browser/static-server.mjs",
-      "bytes": 5867,
-      "sha256": "e1a0c231002d693e9648c1e3545a8c4467ce12cd79c3ffb51b0459aa7f614d30"
+      "bytes": 5920,
+      "sha256": "32392dd09d38c97d51cd4fea61fcf757193f0d0145a8f411a37870e2fe4e4934"
     },
     {
       "path": "scripts/browser/verify-films.py",
-      "bytes": 13787,
-      "sha256": "d8365435f7b026a410ed561e5bf8e5eb00e12516881cbe65d3342fdc5888de37"
+      "bytes": 20205,
+      "sha256": "c92410bd791c34fd3ba60603da257ccbf7360ac32cba4cfd2084de0ae85f4177"
     },
     {
       "path": "scripts/build-pages.mjs",
@@ -630,8 +630,8 @@
     },
     {
       "path": "source/README.md",
-      "bytes": 1026,
-      "sha256": "b8dad01174f932d39cf6802114f148451628d6b9c012434a91783c8da33f4cc0"
+      "bytes": 1342,
+      "sha256": "705c65d5be2a5c69274a6c43939a0bb824b59a1cbb6a054f9d3d516980bce83b"
     },
     {
       "path": "source/camera/CameraTween.ts",
@@ -790,8 +790,8 @@
     },
     {
       "path": "source/react/index.ts",
-      "bytes": 16062,
-      "sha256": "5345ef2e2c1376c781fc83ea08fe74840fadc1fa9db484a7d3b5caf5fbdbd8ba"
+      "bytes": 17685,
+      "sha256": "3a164095b85b0c015448789be4d41e35ca602c0623bd43ac20321b343a126fb1"
     },
     {
       "path": "source/react/playback.ts",
@@ -902,6 +902,11 @@
       "path": "tests/browser/node-spawn-motion.test.mjs",
       "bytes": 2630,
       "sha256": "a3c28ee1936b4699d259a7b895c73a605317f50ad7385dda51a19b9beb26280d"
+    },
+    {
+      "path": "tests/browser/react-replacement.js",
+      "bytes": 1916,
+      "sha256": "e30209c07c0d921766ad28bba24f7a55b4cf992a4cb0dde2f3f7749e2c18bb99"
     },
     {
       "path": "tests/browser/responsive-framing.test.mjs",
@@ -1075,8 +1080,8 @@
     },
     {
       "path": "tests/tooling/pages-build.test.mjs",
-      "bytes": 17992,
-      "sha256": "7ddad199f0daeeaa03035dee66acd91443169435a182a021360529c5d64fc67a"
+      "bytes": 18439,
+      "sha256": "0ea521b391cc0b5dee3c79e612debe63e5f1a1120edb26b60f3ecfa3f1122221"
     },
     {
       "path": "tests/tooling/task-menu.test.mjs",
@@ -1249,35 +1254,33 @@
   "review": {
     "kind": "public-release-candidate",
     "reviewer": "Codex/root",
-    "base_commit": "185370c8f4a104576ced484e5ab7351aef649c48",
+    "base_commit": "e106a11b7be26495e2b2b54668a6d2aa9a08b38a",
     "added": [
-      "examples/showcase/films/stills/night-shift-card.jpg"
+      "tests/browser/react-replacement.js"
     ],
     "changed": [
       "README.md",
-      "docs/LAUNCH.md",
-      "examples/corpus/corpus.css",
-      "examples/corpus/corpus.js",
+      "docs/ARCHITECTURE.md",
+      "docs/DEPLOYMENT.md",
+      "docs/MIGRATION.md",
+      "docs/VERIFICATION.md",
       "examples/react/stations.js",
-      "examples/showcase/examples/bloom/bloom.js",
-      "examples/showcase/examples/example.css",
-      "examples/showcase/examples/example.js",
-      "examples/showcase/examples/runtime/create-example-shell.js",
-      "examples/showcase/examples/search-scan/search-scan.css",
-      "examples/showcase/showcase-model.js",
-      "examples/showcase/showcase.css",
-      "examples/showcase/showcase.js",
+      "scripts/browser/static-server.mjs",
       "scripts/browser/verify-films.py",
-      "scripts/build-pages.mjs",
+      "source/README.md",
+      "source/react/index.ts",
       "tests/tooling/pages-build.test.mjs"
     ],
     "proof": [
       "pnpm run check",
       "pnpm run build:pages",
-      "python scripts/browser/verify-films.py"
+      "python scripts/browser/verify-films.py",
+      "python scripts/browser/verify-films.py --react chromium",
+      "python scripts/browser/verify-films.py --react webkit",
+      "python scripts/browser/verify-films.py --react firefox"
     ],
     "checks": [
-      "Public file and media inventory, disclosure checks, product and tooling tests, link preview metadata, documentation links and desktop and mobile browser journeys."
+      "Public file and media inventory, disclosure checks, product and tooling tests, local preview headers, documentation links and React graph replacement and resize in Chromium, Firefox and WebKit."
     ]
   },
   "findings_count": 0,
@@ -1287,7 +1290,7 @@
   "limitations": [
     "Bounded pattern checks cannot exclude all private information. No independent human review is claimed.",
     "Original media approvals are retained only for matching files.",
-    "Browser checks used Chromium and WebKit. Phone and tablet checks used viewport and touch emulation.",
+    "Browser checks used Chromium, Firefox and WebKit. Touch and viewport checks used emulation.",
     "No hosted deployment or registry publication is implied. The manifest excludes itself and listed generated roots."
   ]
 }

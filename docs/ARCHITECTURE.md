@@ -16,6 +16,8 @@ constructs resources from modules supplied by the application.
 | `labels/` | Independent screen-space ranking/culling/overlap planner |
 | `camera/` | Independent perspective frame/focus/tween planner |
 | `worker/` | Separate layout Worker entry and packaged Worker factory |
+| [stage/](../source/stage/index.ts) | Graph indexing, ranked layout, sampled links, particle streams and a WebGL layer |
+| [react/](../source/react/index.ts) | Optional components that own a WebGL2 canvas, playback clock and local or Worker solver |
 
 Graph state is private. Frozen read views and immutable receipts expose what
 changed without granting write access to the store. Prepared mutation plans,

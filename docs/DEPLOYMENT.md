@@ -57,10 +57,11 @@ After selecting the publishing source, run **Actions → Demo Pages → Run
 workflow** on `main`. The next workflow run reads the setting again; no extra
 repository variable or token is needed.
 
-The expected default project URL is
-`https://Shoozes.github.io/tsl-smooth-graph-alpha/`. All assets and navigation
-remain relative, so the same output works at the root of another static host
-or under a project prefix without a rebuild or hardcoded hostname.
+The [public showcase](https://shoozes.github.io/tsl-smooth-graph-alpha/) loads
+scripts, styles and navigation relative to the project prefix. The share cards
+on the root and film viewer use absolute URLs for this site and its preview
+image. To share a different deployment, update `site` in the
+[Pages builder](../scripts/build-pages.mjs) and its [preview test](../tests/tooling/pages-build.test.mjs).
 
 | Route after the site prefix | Content |
 | --- | --- |

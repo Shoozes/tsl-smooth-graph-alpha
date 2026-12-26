@@ -143,10 +143,16 @@ test('every demo resolves its local import graph, CSS, source maps and Worker un
   }
   const server = await createStaticFixtureServer([{ prefix: base.pathname, root: output }]);
   try {
-    for (const name of ['index.html', ...pagePaths, 'dist/worker/force-worker-entry.js', 'vendor/three.core.js', 'addons/controls/OrbitControls.js', 'corpus/sample-manifest.json']) {
+    // The React example ships a standalone bundle.
+    const react = ['react/index.html', 'react/app.js', 'react/stations.js'];
+    const previews = [...files].filter(name => /\.jpe?g$/i.test(name));
+    assert.ok(previews.includes('showcase/films/stills/night-shift-card.jpg'));
+    for (const name of ['index.html', ...pagePaths, ...react, ...previews, 'dist/worker/force-worker-entry.js', 'vendor/three.core.js', 'addons/controls/OrbitControls.js', 'corpus/sample-manifest.json']) {
       const response = await fetch(`${server.url}${base.pathname}${name}`);
       assert.equal(response.status, 200, name);
       if (name.endsWith('.js')) assert.match(response.headers.get('content-type'), /javascript/);
+      if (previews.includes(name)) assert.equal(response.headers.get('content-type'), 'image/jpeg', name);
+      await response.arrayBuffer();
     }
     assert.equal((await fetch(`${server.url}/vendor/three.core.js`)).status, 404);
     assert.equal((await fetch(`${server.url}${base.pathname}package.json`)).status, 404);

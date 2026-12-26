@@ -34,7 +34,9 @@ export function Route() {
 
 Keep the network reference stable until the topology changes. Supply a new graphData object to replace the graph. We preserve surviving positions by ID unless you supply new coordinates. A topology change resets the camera fit, outstanding pulses and layout run. Callbacks receive the original application records. Read the second drag callback argument for the current coordinates. Changing `enableNodeDrag` affects the next gesture. A drag already in progress still releases its node when the pointer is released or cancelled.
 
-`pauseAnimation()` freezes the layout and the particle clock. You can resize, pan or call `zoomToFit()` while paused. Call `emitParticle()` to queue a train, then `resumeAnimation()` to see its full trip. A Worker step that finishes during a pause is held until resume. Replacing the graph on the same mounted view preserves the pause state. Mounting a different component starts a fresh clock.
+`pauseAnimation()` freezes the layout and the particle clock. You can resize, pan or call `zoomToFit()` while paused. Call `emitParticle()` to queue a train, then `resumeAnimation()` to see its full trip. A Worker step that finishes during a pause is held until resume.
+
+Keep the component mounted when changing `graphData`, `cooldownTicks` or `workerFactory`. The view keeps its canvas, renderer and paused state. It retires the old solver and its Worker, clears pending particles and fits the new graph. A paused view starts the new solver on resume. Changing between `ForceGraph2D` and `ForceGraph3D` mounts a fresh view and starts a new clock.
 
 ## Compatibility map
 

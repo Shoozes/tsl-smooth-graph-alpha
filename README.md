@@ -10,7 +10,7 @@ Deterministic graph layout and batched Three.js rendering for applications that
 own their scene. The package is `@ours/forcegraph-tsl`; this source snapshot is
 an MIT-licensed alpha.
 
-- Use optional React components with immutable data and familiar graph events.
+- Use optional [React components](source/react/index.ts) with immutable data and familiar graph events.
 - Render curves, parallel paths, loops, arrows and one-shot particles with the stage layer.
 - Run graph state, patches, snapshots, and seeded 2D/3D layout in Node without a DOM or Three dependency.
 - Inject the application's exact Three.js and TSL modules for a managed canvas or an existing scene.
@@ -158,8 +158,9 @@ pnpm run verify:package -- ../forcegraph-package/ours-forcegraph-tsl-0.3.0-alpha
 See [package exports and publication](docs/PACKAGE_EXPORTS.md) for the ten
 entry points, consumer checks, and the remaining registry setup.
 
-The checks cover public API/ownership behavior and bounded Node example/server
-tests. GPU and visual behavior require a real browser; see
+The checks cover public API ownership and bounded Node example and server tests.
+For the [station demo](examples/react/stations.js), run the
+[browser checks](scripts/browser/verify-films.py) described in
 [verification](docs/VERIFICATION.md). The source fingerprint and exact inventory
 are recorded in `PUBLIC_MANIFEST.json` for the reviewed snapshot.
 

@@ -1,6 +1,9 @@
 """Real-browser release check. Run after pnpm run build:pages with Playwright installed."""
+import argparse
+import base64
 import functools
 import json
+import subprocess
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -71,6 +74,133 @@ def check_stations(page):
         page.mouse.move(box['x'] + box['width']*(0.5+side/2.64), box['y']+box['height']/2)
         assert canvas.get_attribute('title') == label, 'Station clipped on resize: ' + label
     page.set_viewport_size({'width': 1366, 'height': 768})
+
+
+def check_visible_graph(page):
+    # WebKit may draw to the GL buffer without presenting it. Read the composited screenshot.
+    png = page.locator('canvas').screenshot(scale='css', animations='disabled')
+    lit = page.evaluate("""async png => {
+        const image = new Image()
+        image.src = 'data:image/png;base64,' + png
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = image.width
+        canvas.height = image.height
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(image, 0, 0)
+        const pixels = ctx.getImageData(5, 5, image.width - 10, image.height - 10).data
+        let count = 0
+        for (let i = 0; i < pixels.length; i += 4) if (pixels[i] > 180) count++
+        return count
+    }""", base64.b64encode(png).decode('ascii'))
+    assert lit > 100, ('Missing graph pixels', lit)
+    return png
+
+
+def check_layout_changes(page):
+    canvas = page.locator('canvas').element_handle()
+    try:
+        for engine in ('Local', 'Worker'):
+            page.get_by_text('Pause', exact=True).click()
+            page.get_by_text('Layout ·').click()
+            assert page.get_by_text('Resume', exact=True).is_visible()
+            assert canvas.evaluate('el => el === document.querySelector("canvas")')
+            assert page.locator('canvas').count() == 1
+            paused = check_visible_graph(page)
+            page.get_by_text('Resume', exact=True).click()
+            page.wait_for_function("engine=>document.querySelector('output').textContent===engine+' layout complete'",arg=engine)
+            assert check_visible_graph(page) != paused, ('Frozen layout', engine)
+    finally:
+        canvas.dispose()
+    for _ in range(7):
+        page.get_by_text('Layout ·').click()
+    assert not page.locator('[role=alert]').count()
+
+
+def resize_stations(page, width, height):
+    page.set_viewport_size({'width': width, 'height': height})
+    page.wait_for_function("""() => {
+        const c = document.querySelector('canvas')
+        const ratio = Math.min(devicePixelRatio, 2)
+        return c.width === Math.floor(c.clientWidth * ratio) && c.height === Math.floor(c.clientHeight * ratio)
+    }""")
+    check_visible_graph(page)
+
+
+def check_replacements(browser, base, check_demo=False):
+    # The fixture runs as a separate consumer. Only the test browser sees this bundle.
+    bundle = subprocess.check_output(['node', '--input-type=module', '-e', """
+        import { build } from 'esbuild'
+        const result = await build({
+            entryPoints: ['tests/browser/react-replacement.js'], bundle: true, write: false,
+            format: 'esm', define: { 'process.env.NODE_ENV': '"development"' }
+        })
+        process.stdout.write(result.outputFiles[0].contents)
+    """])
+    page = browser.new_page(viewport={'width':390, 'height':844}, device_scale_factor=2, has_touch=True)
+    page.set_default_timeout(12000)
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)[:300]))
+    try:
+        if check_demo:
+            page.goto(base+'react/index.html')
+            page.get_by_text('Open 3D', exact=True).tap()
+            check_visible_graph(page)
+            resize_stations(page, 568, 320)
+            check_layout_changes(page)
+            resize_stations(page, 390, 844)
+        page.route(base+'react/app.js', lambda route: route.fulfill(content_type='application/javascript', body=bundle))
+        page.goto(base+'react/index.html')
+        page.wait_for_function('!!window.replacements')
+        canvas = page.locator('canvas')
+        for previous_workers, dimension in enumerate((2, 3)):
+            def show(revision, layout='fixed'):
+                page.evaluate('args => replacements.show(...args)', [dimension, revision, layout])
+                page.evaluate('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(1))))')
+            show('first')
+            check_visible_graph(page)
+            watch = canvas.evaluate_handle("""canvas => {
+                let changes = 0
+                const observer = new MutationObserver(records => changes += records.length)
+                observer.observe(canvas, { attributeFilter: ['width', 'height'] })
+                return { canvas, observer, get changes() { return changes } }
+            }""")
+            try:
+                page.evaluate('replacements.pause()')
+                show('reordered')
+                check_visible_graph(page)
+                assert canvas.evaluate('(el, watch) => el === watch.canvas', watch)
+                assert watch.evaluate('w => w.changes') == 0, 'Same-size update reset the drawing buffer'
+            finally:
+                watch.evaluate('w => w.observer.disconnect()')
+                watch.dispose()
+            canvas.tap()
+            assert page.evaluate('replacements.events.clicks.at(-1)') == ['reordered', 0, True]
+            assert not page.evaluate("replacements.emit('first')")
+            assert page.evaluate("replacements.emit('reordered')")
+            show('invalid')
+            assert 'Duplicate node' in page.get_by_role('alert').inner_text()
+            assert not page.evaluate("replacements.emit('reordered')")
+            show('recovered', 'worker')
+            assert not page.get_by_role('alert').count()
+            check_visible_graph(page)
+            canvas.tap()
+            assert page.evaluate('replacements.events.clicks.at(-1)') == ['recovered', 0, True]
+            assert page.evaluate('replacements.events.started') == previous_workers
+            page.evaluate('replacements.resume()')
+            page.wait_for_function('replacements.events.started > replacements.events.terminated')
+            if dimension == 2:
+                show('fixed')
+                check_visible_graph(page)
+                assert page.evaluate('replacements.events.terminated') == 1
+        page.evaluate('replacements.unmount()')
+        events = page.evaluate('replacements.events')
+        assert events['started'] == events['terminated'] == 2, events
+        assert len(events['errors']) == 2 and all('Duplicate node' in e for e in events['errors']), events
+        assert not canvas.count() and not errors, errors
+        print('React 2D and 3D replacement, recovery, pause, Worker disposal and unmount passed', flush=True)
+    finally:
+        page.close()
 
 
 def check_mobile_gallery(phone, base):
@@ -194,17 +324,8 @@ def inspect(browser, base):
     for _ in range(4):
         page.locator('button').first.click()
         page.get_by_text('Send train').click()
-    for engine in ('Local','Worker'):
-        previous = page.locator('canvas').element_handle()
-        page.get_by_text('Layout ·').click()
-        page.wait_for_function("engine=>document.querySelector('output').textContent===engine+' layout complete'",arg=engine)
-        assert previous.evaluate('canvas => !canvas.isConnected'), 'Solver reused a disposed canvas'
-        previous.dispose()
-        assert page.locator('canvas').count() == 1
-    for _ in range(7):
-        page.get_by_text('Layout ·').click()
-    assert not page.locator('[role=alert]').count()
-    print('React paused train, gesture changes, local, Worker and remount passed',flush=True)
+    check_layout_changes(page)
+    print('React paused train, gestures and same-canvas solver switches passed',flush=True)
     reports.append('react')
     routes=['showcase/index.html','corpus/index.html']
     routes.extend('showcase/examples/'+name+'/index.html' for name in
@@ -255,13 +376,23 @@ def inspect(browser, base):
 
 
 if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--react', choices=['chromium', 'webkit', 'firefox'], help='Run only React lifecycle checks')
+    args = parser.parse_args()
     directory=Path('.artifacts/pages')
     assert (directory/'pages-manifest.json').is_file()
     with ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=directory)) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever,daemon=True).start()
-        browser=pw.chromium.launch(channel='chromium',args=['--enable-gpu','--use-angle=d3d11'])
+        engine = args.react or 'chromium'
+        options = dict(channel='chromium', args=['--enable-gpu','--use-angle=d3d11']) if engine == 'chromium' else {}
+        browser = getattr(pw, engine).launch(**options)
         try:
-            inspect(browser,f'http://127.0.0.1:{server.server_port}/project/')
+            base = f'http://127.0.0.1:{server.server_port}/project/'
+            check_replacements(browser, base, check_demo=bool(args.react))
+            if args.react:
+                print(engine, browser.version, 'passed', flush=True)
+            else:
+                inspect(browser, base)
         finally:
             browser.close()
             server.shutdown()

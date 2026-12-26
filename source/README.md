@@ -14,6 +14,11 @@
 - `camera/` — pure perspective frame/focus and typed direct/arc tween sampling;
   host cameras, controls, scheduling, and cancellation remain untouched.
 - `worker/` — separate worker entry and protocol surface.
+- [stage/](stage/index.ts) — graph indexing, ranked layouts, link sampling,
+  particles and an optional WebGL layer using the caller's Three namespace.
+- [react/](react/index.ts) — optional 2D and 3D views with a
+  [solver](react/solver.ts) and [playback clock](react/playback.ts).
 
-Every runtime Three object is constructed from the injected platform. Do not
-add a runtime `three` import to `core/`, `data/`, or `layout/`.
+The main renderer uses the injected platform. The React entry imports its
+optional Three peer directly. Keep `core/`, `data/` and `layout/` free of
+runtime Three imports.

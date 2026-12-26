@@ -61,8 +61,7 @@ function Stations() {
   function switchLayout() {
     const next = engine === 'Fixed' ? 'Local' : engine === 'Local' ? 'Worker' : 'Fixed';
     setEngine(next);
-    setPaused(false);
-    announce(next === 'Fixed' ? 'Seven stations · Ten connections' : next + ' layout running');
+    announce(next === 'Fixed' ? 'Seven stations · Ten connections' : next + ' layout selected');
   }
   return h(
     'section',
@@ -78,8 +77,6 @@ function Stations() {
       h('button', { onClick: togglePlayback }, paused ? 'Resume' : 'Pause')
     ),
     h(flat ? ForceGraph2D : ForceGraph3D, {
-      // Give each solver its own canvas. Reusing a disposed context can leave WebKit blank.
-      key: engine,
       graphData: network,
       ref: graph,
       enableNodeDrag: !locked,
