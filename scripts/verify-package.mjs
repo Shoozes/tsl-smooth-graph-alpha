@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFile, lstat, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
+import { cp, copyFile, lstat, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +32,7 @@ try {
   if (isWithin(await realpath(consumer), await realpath(root))) throw new Error('The consumer must be outside the source checkout.');
   await writeFile(path.join(consumer, 'package.json'), JSON.stringify({ name: 'forcegraph-consumer-smoke', version: '0.0.0', private: true, type: 'module' }) + '\n');
   await writeFile(path.join(consumer, 'input.tgz'), archiveBytes);
-  for (const name of ['consumer-smoke.mjs', 'consumer-types.ts', 'consumer-headless.ts', 'public-api-baseline.json']) {
+  for (const name of ['consumer-optional.mjs', 'consumer-optional.ts', 'consumer-smoke.mjs', 'consumer-types.ts', 'consumer-headless.ts', 'public-api-baseline.json']) {
     await copyFile(path.join(root, 'tests/package', name), path.join(consumer, name));
   }
   const environment = {
@@ -104,12 +104,32 @@ try {
     await writeFile(config, JSON.stringify({ compilerOptions: { ...compilerOptions, lib }, files: [name] }) + '\n');
     await runNode(compiler, ['--project', config], consumer, environment);
   }
+  // Keep the no-peer checks isolated. Then install the locked optional peers by
+  // copying package bytes, never linking the consumer back to this checkout.
+  const peers = ['react', 'three', '@types/react', '@types/three'];
+  for (const name of peers) {
+    const source = await realpath(path.join(root,'node_modules',name));
+    const info = JSON.parse(await readFile(path.join(source,'package.json'),'utf8'));
+    assert.equal(info.version, expectedMetadata.devDependencies[name]);
+    await cp(source,path.join(consumer,'node_modules',name),{recursive:true, errorOnExist:true,force:false});
+    if (name.startsWith('@types/')) {
+      for(const dep of Object.keys(info.dependencies ?? {})) {
+        const base = path.dirname(path.dirname(source));
+        const directory = await realpath(path.join(base,dep)).catch(()=>realpath(path.join(root,'node_modules',dep)));
+        await cp(directory,path.join(consumer,'node_modules',dep),{recursive:true,errorOnExist:true,force:false});
+      }
+    }
+  }
+  await runNode(path.join(consumer,'consumer-optional.mjs'),[],consumer,environment);
+  const optionalConfig=path.join(consumer,'optional.json');
+  await writeFile(optionalConfig,JSON.stringify({compilerOptions:{...compilerOptions,lib:['ES2022','DOM','DOM.Iterable']},files:['consumer-optional.ts']}));
+  await runNode(compiler,['--project',optionalConfig],consumer,environment);
   const result = {
     schema: 'forcegraph-package-consumer/v1', status: 'pass', package: metadata.name, version: metadata.version,
     archive: path.basename(archive), archive_bytes: archiveBytes.length, archive_sha256: digest(archiveBytes),
     node_version: process.version, package_file_count: files.length, source_map_count: sourceMapCount,
     isolated_archive_install: true, offline: true, lifecycle_scripts: false,
-    runtime, declarations: { all_entry_points: true, headless_without_dom_lib: true, source_path_aliases: false, skip_lib_check: false },
+    runtime, optional_peers_checked: peers, declarations: { all_entry_points: true, headless_without_dom_lib: true, source_path_aliases: false, skip_lib_check: false },
     scope: 'Local archive installation, exported runtime behavior, assets, and consumer declarations. Does not certify source review, registry ownership, a browser Worker, or GPU rendering.'
   };
   await writeFile(report, JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });

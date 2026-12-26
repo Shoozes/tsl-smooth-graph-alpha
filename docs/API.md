@@ -1,10 +1,12 @@
 # API and ownership
 
-The package exposes eight ESM entry points, with TypeScript declarations for
+The package exposes ten ESM entry points, with TypeScript declarations for
 each. Three.js is optional for the package and required by rendered consumers.
 
 | Entry point | Purpose |
 | --- | --- |
+| `@ours/forcegraph-tsl/stage` | Renderer-independent graph indexing, ranks, paths, particle events and an optional WebGL2 drawing layer |
+| `@ours/forcegraph-tsl/react` | React 2D and 3D components with local or Worker layout |
 | `@ours/forcegraph-tsl/headless` | DOM-free graph state, patches, snapshots, deterministic local layout |
 | `@ours/forcegraph-tsl` | High-level rendered graph and injected Three platform |
 | `@ours/forcegraph-tsl/core` | Advanced graph/controller contracts |
@@ -13,6 +15,8 @@ each. Three.js is optional for the package and required by rendered consumers.
 | `@ours/forcegraph-tsl/labels` | Pure screen-space label visibility planning |
 | `@ours/forcegraph-tsl/camera` | Pure perspective framing, focus, and camera tween planning |
 | `@ours/forcegraph-tsl/worker` | Packaged browser layout Worker URL and factory |
+
+See [the migration and stage guide](MIGRATION.md) for the drawing lifecycle, event clock, React props and compatibility boundaries. The WebGL2 stage uses ShaderMaterial. For an existing managed WebGPU view, keep the host renderer and project the pure sampled paths into a host overlay.
 
 ## Data and layout
 

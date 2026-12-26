@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { createGraphLayer } from '@ours/forcegraph-tsl/stage';
+import * as T from 'three';
+import * as ReactBindings from '@ours/forcegraph-tsl/react';
+import baseline from './public-api-baseline.json' with { type: 'json' };
+assert.deepEqual(Object.keys(ReactBindings).sort(), baseline.runtimeExports['./react'].sort());
+const layer = createGraphLayer(T, [{ x: 0, y: 0, z: 0 }], [{ from: 0, to: 0 }]);
+assert.ok(layer.emitParticle(0, 100));
+assert.equal(layer.animate(300), 1);
+layer.dispose();

@@ -3,6 +3,7 @@
   "project": "tsl-smooth-graph",
   "upstream_revision": "8c59170f7bab1b77157a4f4687a868a8aba5539f",
   "package": "@ours/forcegraph-tsl",
-  "version": "0.3.0-alpha.1",
-  "description": "Reviewed source snapshot derived from the upstream revision."
+  "version": "0.3.0-alpha.3",
+  "base_version": "0.3.0-alpha.1",
+  "description": "Local cinematic release candidate derived from the supplied public snapshot. The upstream revision identifies the ancestor."
 }

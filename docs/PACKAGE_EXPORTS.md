@@ -1,7 +1,7 @@
 # Package exports and consumer verification
 
-The npm archive remains `@ours/forcegraph-tsl` version `0.3.0-alpha.1` while
-publication is prepared. Its eight entry points and their runtime/declaration
+The npm archive remains `@ours/forcegraph-tsl` version `0.3.0-alpha.3` while
+publication is prepared. Its ten entry points and their runtime/declaration
 names are checked against the [public API baseline](../tests/package/public-api-baseline.json).
 The [package metadata](../package.json) is the authoritative export map.
 
@@ -15,6 +15,10 @@ The [package metadata](../package.json) is the authoritative export map.
 | `@ours/forcegraph-tsl/camera` | Pure framing/focus recommendations and direct/arc tween sampling | Camera frame, path, easing and sample contracts |
 | `@ours/forcegraph-tsl/worker` | Browser Worker factory and packaged module URL | Layout Worker protocol |
 | `@ours/forcegraph-tsl/headless` | DOM-free state, layout and snapshots | Independent headless contracts; no DOM library required |
+| `@ours/forcegraph-tsl/stage` | Paths, ranks, one-shot events and optional WebGL graph layer | Typed graph accessors, marker and stroke records |
+| `@ours/forcegraph-tsl/react` | Canvas components with optional Worker layout | Generic props and imperative ref |
+
+The [migration guide](MIGRATION.md) covers optional peers, API differences and camera ownership.
 
 ## Search scan ownership
 
@@ -45,7 +49,7 @@ review-aware packer. Choose a new output directory for each candidate:
 ```sh
 pnpm run check
 npm run pack:release -- --output ../forcegraph-package
-node scripts/verify-package.mjs ../forcegraph-package/ours-forcegraph-tsl-0.3.0-alpha.1.tgz
+node scripts/verify-package.mjs ../forcegraph-package/ours-forcegraph-tsl-0.3.0-alpha.3.tgz
 ```
 
 The [consumer verifier](../scripts/verify-package.mjs) installs the supplied
@@ -53,14 +57,16 @@ archive into a temporary directory outside the checkout. npm runs offline with
 lifecycle scripts and peer/optional installation disabled. The consumer does
 not link the source tree or inherit its `node_modules` resolution path.
 
-It checks all eight runtime imports and export conditions, deterministic
+It checks the eight original runtime imports, the stage helpers and export conditions, deterministic
 headless behavior with both numeric and string IDs, the root factory in headless
 mode, finite camera sampling, bounded label planning, and the packaged Worker
 entry. It also checks notices, the consumer README, export targets and every
 shipped source-map input. Unexpected example, script or test files fail the
 runtime package inventory check.
 
-Two TypeScript consumer fixtures compile with `strict`, NodeNext resolution,
+The [optional runtime fixture](../tests/package/consumer-optional.mjs) exercises the installed React and stage exports after the peer-free checks. Only pinned local development peers and their declaration dependencies are copied into the temporary consumer. The [optional type fixture](../tests/package/consumer-optional.ts) compiles calls to both components and the drawing layer.
+
+Three TypeScript consumer fixtures compile with `strict`, NodeNext resolution,
 no source aliases, no ambient `@types` inclusion and `skipLibCheck: false`.
 The [headless fixture](../tests/package/consumer-headless.ts) uses only the
 `ES2022` library; the [complete fixture](../tests/package/consumer-types.ts)
@@ -81,7 +87,7 @@ evidence; the consumer report does not claim them.
 
 The packer requires an exact current `PUBLIC_MANIFEST.json` inventory and does
 not build `dist` itself. Run the full check before packaging and issue a fresh
-source review only after source changes are final. Keep the pack receipt and
+source review only after source changes are final. Checkout-only tools and notes at the root are outside the public source inventory. The packer refuses manifest entries that attempt to ship them. Keep the pack receipt and
 consumer report with the exact archive they describe.
 
 Adding repository, homepage and issue-tracker metadata does not expand the

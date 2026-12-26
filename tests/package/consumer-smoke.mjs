@@ -10,6 +10,11 @@ for (const subpath of Object.keys(baseline.packageExports)) {
   const specifier = '@ours/forcegraph-tsl' + (subpath === '.' ? '' : subpath.slice(1));
   const expected = path.resolve(installed, baseline.packageExports[subpath].import);
   assert.equal(fileURLToPath(import.meta.resolve(specifier)), expected, 'Resolve the actual installed archive: ' + specifier);
+  // Verify the original entry points and pure path helpers before adding UI peers.
+  if (subpath === './react') {
+    await assert.rejects(import(specifier), error => error.code === 'ERR_MODULE_NOT_FOUND' && /react|three/.test(error.message));
+    continue;
+  }
   modules[subpath] = await import(specifier);
   assert.deepEqual(Object.keys(modules[subpath]).sort(), [...baseline.runtimeExports[subpath]].sort(), specifier);
 }

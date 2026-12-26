@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const excluded = new Set(['.git', 'node_modules', 'dist', '.artifacts', 'release', 'coverage']);
+const localOnly = new Set(['.tools', '.agents', 'agents.md', 'summary_bank.json']);
 const markdown = [];
 await collect(root);
 const failures = [];
@@ -36,6 +37,7 @@ if (failures.length) {
 
 async function collect(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (directory === root && localOnly.has(entry.name.toLowerCase())) continue;
     if (excluded.has(entry.name) || entry.isSymbolicLink()) continue;
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) await collect(file);

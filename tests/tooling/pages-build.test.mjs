@@ -34,6 +34,15 @@ test('Pages export records every shipped byte and excludes development/private i
     assert.doesNotMatch(file.path, /(?:\.d\.ts|\.mp4|\.patch|\.zip|README\.md)$/);
   }
   assert.deepEqual((await walk(output)).sort(), [...paths, 'pages-manifest.json'].sort());
+  for (const name of ['react/index.html','react/app.js','react/stations.js','react/scheduler-LICENSE.txt','react/react-LICENSE.txt','react/three-LICENSE.txt','react/react-dom-LICENSE.txt']) {
+    assert.ok(paths.includes(name), name);
+  }
+  const { films } = await import('../../examples/showcase/films/catalog.js');
+  assert.equal(new Set(films.map(f=>f.slug)).size,8);
+  for (const film of films) {
+    assert.ok(paths.includes('showcase/films/stills/'+film.slug+'.webp'));
+    assert.ok(paths.includes('showcase/films/'+film.slug+'.js'));
+  }
   assert.ok(paths.includes('vendor/LICENSE'));
   assert.ok(paths.includes('addons/LICENSE'));
   assert.ok(paths.includes('docs/licenses/three-MIT.txt'));
@@ -46,7 +55,7 @@ test('every demo resolves its local import graph, CSS, source maps and Worker un
   const { manifest } = await built;
   const files = new Set(manifest.files.map(file => file.path));
   const base = new URL('https://example.invalid/tsl-smooth-graph-alpha/');
-  const pagePaths = ['showcase/index.html', 'corpus/index.html', ...showcaseExamples.map(({ slug }) => `showcase/examples/${slug}/index.html`)];
+  const pagePaths = ['showcase/films/index.html', 'showcase/index.html', 'corpus/index.html', ...showcaseExamples.map(({ slug }) => `showcase/examples/${slug}/index.html`)];
   const parsed = new Map();
   function resolve(reference, from) {
     assert.doesNotMatch(reference, /^(?:[a-z][a-z\d+.-]*:|\/)/i, `External/root-relative runtime URL: ${reference}`);
@@ -173,7 +182,7 @@ test('missing, mismatched, or symlinked inputs fail without replacing the previo
 });
 
 test('Pages preflight permits workflow sites and explains only disabled or legacy configuration', async () => {
-  const options = { repository: 'Shoozes/tsl-smooth-graph-alpha', token: 'synthetic-test-token' };
+  const options = { repository: 'Shoozes/tsl-smooth-graph-alpha', token: 'mock-pages' };
   for (const [status, body, expected] of [
     [200, { build_type: 'workflow' }, { configured: true, reason: 'workflow' }],
     [200, { build_type: 'legacy' }, { configured: false, reason: 'legacy-source' }],
@@ -187,7 +196,7 @@ test('Pages preflight permits workflow sites and explains only disabled or legac
     assert.deepEqual(result, expected);
     assert.equal(request.url, 'https://api.github.com/repos/Shoozes/tsl-smooth-graph-alpha/pages');
     assert.equal(request.init.redirect, 'error');
-    assert.equal(request.init.headers.Authorization, 'Bearer synthetic-test-token');
+    assert.equal(request.init.headers.Authorization, 'Bearer mock-pages');
     assert.equal(request.init.headers['X-GitHub-Api-Version'], '2026-03-10');
     const summary = pagesStatusSummary(result);
     if (!result.configured) {
@@ -195,12 +204,12 @@ test('Pages preflight permits workflow sites and explains only disabled or legac
       assert.match(summary, /deployment is skipped/);
       assert.match(summary, /Run workflow/);
     }
-    assert.doesNotMatch(summary, /synthetic-test-token/);
+    assert.doesNotMatch(summary, /mock-pages/);
   }
 });
 
 test('Pages preflight fails on permission, network, schema, and input errors', async () => {
-  const options = { repository: 'Shoozes/tsl-smooth-graph-alpha', token: 'synthetic-test-token' };
+  const options = { repository: 'Shoozes/tsl-smooth-graph-alpha', token: 'mock-pages' };
   for (const status of [301, 401, 403, 429, 500]) {
     await assert.rejects(readPagesStatus({ ...options, fetchImpl: async () => ({ status }) }), new RegExp(`HTTP ${status}`));
   }

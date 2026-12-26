@@ -72,6 +72,10 @@ export async function buildPages({ repositoryRoot: root = repositoryRoot, output
     for (const name of ['theme', 'showcase', 'corpus']) {
       await tree(path.join(root, 'examples', name), name, name => webExtensions.has(path.extname(name)));
     }
+    if (root === repositoryRoot) {
+      const { reactAssets } = await import('./build-react.mjs');
+      for (const [name, bytes] of await reactAssets()) await emit('react/' + name, bytes);
+    }
     await tree(path.join(root, 'dist'), 'dist', name => name.endsWith('.js') || name.endsWith('.js.map'));
     await tree(path.join(root, 'source'), 'source', name => name.endsWith('.ts'));
     // pnpm's installed Three root may be a symlink; project inputs may not.
@@ -79,7 +83,7 @@ export async function buildPages({ repositoryRoot: root = repositoryRoot, output
     for (const name of addons) await copy(path.join(three, 'examples', 'jsm', name), path.join('addons', name), true);
     for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/licenses/three-MIT.txt']) await copy(path.join(root, name), name);
     for (const directory of ['vendor', 'addons']) await copy(path.join(three, 'LICENSE'), path.join(directory, 'LICENSE'), true);
-    await emit('index.html', Buffer.from('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0; url=./showcase/index.html"><title>ForceGraph TSL demos</title></head><body><h1>ForceGraph TSL demos</h1><p><a href="./showcase/index.html">Open the gallery</a></p><p><a href="./showcase/examples/search-scan/index.html">Open Search scan</a> (includes a Canvas2D fallback).</p></body></html>\n'));
+    await emit('index.html', Buffer.from('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><meta http-equiv="refresh" content="0; url=./showcase/films/index.html"><title>ForceGraph TSL demos</title></head><body><h1>ForceGraph TSL demos</h1><p><a href="./showcase/index.html">Open the gallery</a></p><p><a href="./showcase/examples/search-scan/index.html">Open Search scan</a> (includes a Canvas2D fallback).</p></body></html>\n'));
     files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
     const manifest = {
       schema,
@@ -90,7 +94,14 @@ export async function buildPages({ repositoryRoot: root = repositoryRoot, output
     };
     await writeFile(path.join(stage, 'pages-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
     if (previous) await rm(output, { recursive: true });
-    await rename(stage, output);
+    // Windows can hold the just-removed directory for a short time.
+    try {
+      await rename(stage, output);
+    } catch (error) {
+      if (process.platform !== 'win32' || error.code !== 'EPERM') throw error;
+      await new Promise(resolve => setTimeout(resolve, 250));
+      await rename(stage, output);
+    }
     return { outputDirectory: output, manifest };
   } finally {
     await rm(stage, { recursive: true, force: true });

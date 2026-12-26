@@ -28,6 +28,8 @@ reduced motion in a real browser before claiming that example qualified.
 The example uses demand rendering; measure graph draw calls separately from
 Three's internal clock, which can continue requesting frames while visible.
 
+With Python Playwright and Chromium installed, run `pnpm run build:pages` followed by `python scripts/browser/verify-films.py`. This optional Windows journey checks the exported site under a path prefix, including all films, the React example, original routes and a simulated unavailable WebGL context. The station test inspects actual particle draws after a pause longer than a train journey, changes drag permissions during pointer capture and picks both edge stations after a narrow resize. Emulated touch and viewport changes do not establish physical phone support.
+
 For presentation changes, start `pnpm run showcase` and use an actual local
 browser. Record browser version, viewport, renderer backend, selected route,
 and synthetic fixture. Check startup, loading/failure messages, empty states,
@@ -45,6 +47,5 @@ fingerprint binds the ordered file table. `public-source.json` records ancestry.
 Verify the assembled source, final package, browser journeys, and media before
 issuing a new snapshot fingerprint.
 
-This public snapshot includes no performance benchmark claim or universal
-browser/GPU guarantee. The 1,000-node example is an inspectable demonstration.
+The [comparison protocol](BENCHMARKS.md) reports short, device-specific measurements. The 1,000-node example is an inspectable demonstration.
 Security scans are scoped to the reviewed source inventory.

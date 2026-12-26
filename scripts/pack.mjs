@@ -26,6 +26,8 @@ if (sourceManifest.schema !== 'public-release-manifest/v1'
     || !Array.isArray(sourceManifest.files) || sourceManifest.files.length === 0
     || sourceManifest.files.length > 20_000) throw new Error('A complete passing PUBLIC_MANIFEST.json review is required.');
 const knownGeneratedRoots = new Set(['.artifacts', 'dist', 'node_modules']);
+// Local maintenance files are outside the source review and cannot be approved by a manifest.
+const localOnly = new Set(['.git', '.tools', '.agents', 'agents.md', 'summary_bank.json']);
 const exclusions = sourceManifest.verification_exclusions;
 if (!Array.isArray(exclusions) || exclusions.length > knownGeneratedRoots.size
     || exclusions.some((value) => !knownGeneratedRoots.has(value))
@@ -36,7 +38,7 @@ let previousPath;
 for (const file of sourceManifest.files) {
   if (!file || !portablePath(file.path) || !Number.isSafeInteger(file.bytes) || file.bytes < 0
       || !/^[a-f0-9]{64}$/.test(file.sha256)
-      || file.path === 'PUBLIC_MANIFEST.json' || file.path === '.git' || file.path.startsWith('.git/')
+      || file.path === 'PUBLIC_MANIFEST.json' || localOnly.has(file.path.split('/')[0].toLowerCase())
       || exclusions.some((value) => file.path === value || file.path.startsWith(value + '/'))
       || foldedPaths.has(file.path.toLowerCase()) || (previousPath !== undefined && file.path <= previousPath)) {
     throw new Error('Source manifest has an invalid, excluded, duplicate, or unordered file entry.');
@@ -154,7 +156,7 @@ async function verifySourceInventory(excludedRoots) {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
       const relative = prefix + entry.name;
       if (!portablePath(relative)) throw new Error('Source inventory contains a nonportable path.');
-      if (relative === '.git') continue;
+      if (localOnly.has(relative.toLowerCase())) continue;
       const item = await lstat(path.join(directory, entry.name));
       if (excludedRoots.has(relative)) {
         if (!item.isDirectory() && !item.isSymbolicLink()) throw new Error('A verification exclusion is not a directory.');
@@ -174,7 +176,7 @@ async function verifySourceInventory(excludedRoots) {
 }
 
 async function containedFile(relative) {
-  if (typeof relative !== 'string' || relative.includes('\\') || path.isAbsolute(relative)) throw new Error('Invalid package/source path.');
+  if (!portablePath(relative) || localOnly.has(relative.split('/')[0].toLowerCase())) throw new Error('Invalid package/source path.');
   const candidate = path.resolve(root, relative);
   if (!isWithin(candidate, root)) throw new Error('Package/source path escapes its root.');
   const resolved = await realpath(candidate);

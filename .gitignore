@@ -12,6 +12,12 @@ node_modules/
 *.secret
 .npmrc
 
+# Checkout-local tools and notes
+/.tools/
+/.agents/
+/AGENTS.md
+/summary_bank.json
+
 # Rebuildable output
 dist/
 .artifacts/

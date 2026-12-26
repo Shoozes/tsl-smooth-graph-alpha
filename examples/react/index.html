@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>React migration · ForceGraph TSL</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #0b101d;
+        color: #f8ecdf;
+        font: 16px/1.5 system-ui;
+        margin: 4vh 6vw;
+      }
+      main {
+        max-width: 1100px;
+        margin: auto;
+      }
+      a,
+      button {
+        color: #ffbb89;
+      }
+      h1 {
+        font: 400 clamp(30px, 5vw, 68px) / 1.1 Georgia;
+        margin: 24px 0 8px;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      button {
+        font: inherit;
+        background: none;
+        border: 1px solid #946651;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      button:hover,
+      button:focus-visible {
+        color: #0b101d;
+        background: #ffbb89;
+      }
+      output {
+        display: block;
+        min-height: 2em;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        padding: 16px 0;
+        border-block: 1px solid #354159;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Example links"><a href="../showcase/films/index.html">← Films</a><a href="./stations.js">Example source</a></nav>
+      <h1>Same data. New perspective.</h1>
+      <p>
+        Pick a station or a track to send a train. Pause it halfway, move a station, then resume.
+        Drag the background to pan in 2D or orbit in 3D.
+      </p>
+      <div id="app">Loading the React example…</div>
+      <pre>
+import { ForceGraph3D } from
+  '@ours/forcegraph-tsl/react'
+
+&lt;ForceGraph3D
+  graphData={network}
+  nodeLabel="name"
+  onNodeClick={selectStation} /&gt;</pre
+      >
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

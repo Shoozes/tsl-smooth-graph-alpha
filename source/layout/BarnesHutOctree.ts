@@ -11,8 +11,8 @@ interface OctreeCell {
   centerOfMassX: number;
   centerOfMassY: number;
   centerOfMassZ: number;
-  indices?: number[];
-  children?: Array<OctreeCell | undefined>;
+  indices: number[] | undefined;
+  children: Array<OctreeCell | undefined> | undefined;
 }
 
 export interface BarnesHutOptions {
@@ -20,6 +20,13 @@ export interface BarnesHutOptions {
   strength: number;
   softening: number;
   dimensions: 2 | 3;
+}
+
+function acceptsCell(size: number, distanceSquared: number, theta: number, dx: number, dy: number, dz: number): boolean {
+  const limit = distanceSquared * theta * theta;
+  const area = size * size;
+  if (Math.abs(area - limit) <= area * 2e-15) return size / Math.hypot(dx, dy, dz) < theta;
+  return area < limit;
 }
 
 /** A deterministic octree used for the many-body force. */
@@ -31,6 +38,12 @@ export class BarnesHutOctree {
   private readonly cellPool: OctreeCell[] = [];
   private readonly indexPool: number[][] = [];
   private readonly childrenPool: Array<Array<OctreeCell | undefined>> = [];
+  // Preorder lets a successful opening test jump over an entire subtree.
+  // Six doubles per cell: center of mass, width, mass, exclusive end offset.
+  private cells = new Float64Array(0);
+  private leaves = new Uint32Array(0);
+  private readonly ordered: OctreeCell[] = [];
+  private used = 0;
   private cellCursor = 0;
   private indexCursor = 0;
   private childrenCursor = 0;
@@ -76,6 +89,9 @@ export class BarnesHutOctree {
     for (let index = 0; index < nodeCount; index += 1) {
       this.insert(root, index, 0);
     }
+    if (this.cells.length < this.cellCursor * 6) this.cells = new Float64Array(Math.ceil(this.cellCursor * 1.25) * 6);
+    if (this.leaves.length < nodeCount) this.leaves = new Uint32Array(Math.ceil(nodeCount * 1.25));
+    this.used = 0;
     this.accumulate(root);
     this.root = root;
   }
@@ -84,7 +100,44 @@ export class BarnesHutOctree {
     if (!this.root || targetIndex < 0 || targetIndex >= this.nodeCount) {
       return;
     }
-    this.applyCell(this.root, targetIndex, true, output, options);
+    const offset = targetIndex * 3;
+    const x = this.positions[offset] ?? 0;
+    const y = this.positions[offset + 1] ?? 0;
+    const z = options.dimensions === 3 ? this.positions[offset + 2] ?? 0 : 0;
+    const leaf = this.leaves[targetIndex]!;
+    const cells = this.cells;
+    const softening = options.softening * options.softening;
+    for (let i = 0; i < this.used;) {
+      const end = cells[i + 5]!;
+      const mass = cells[i + 4]!;
+      const isLeaf = end === i + 6;
+      if (isLeaf && mass > 1) {
+        this.applyLeafMasses(this.ordered[i / 6]!.indices!, targetIndex, output, options);
+        i = end;
+        continue;
+      }
+      if (leaf >= i && leaf < end) {
+        i += 6;
+        continue;
+      }
+      const dx = cells[i]! - x;
+      const dy = cells[i + 1]! - y;
+      const dz = options.dimensions === 3 ? cells[i + 2]! - z : 0;
+      const squared = dx * dx + dy * dy + dz * dz;
+      if (!isLeaf && !(options.theta > 0 && squared > 0 && acceptsCell(cells[i + 3]!, squared, options.theta, dx, dy, dz))) {
+        i += 6;
+        continue;
+      }
+      if (isLeaf && Math.abs(dx) < 1e-12 && Math.abs(dy) < 1e-12 && Math.abs(dz) < 1e-12) {
+        this.applyLeafMasses(this.ordered[i / 6]!.indices!, targetIndex, output, options);
+      } else if (Number.isFinite(squared + softening) && squared + softening > 0) {
+        const magnitude = (options.strength * mass) / (squared + softening);
+        output[offset]! += dx * magnitude;
+        output[offset + 1]! += dy * magnitude;
+        if (options.dimensions === 3) output[offset + 2]! += dz * magnitude;
+      }
+      i = end;
+    }
   }
 
   private insert(cell: OctreeCell, index: number, depth: number): void {
@@ -95,7 +148,7 @@ export class BarnesHutOctree {
         return;
       }
       const existing = indices;
-      delete cell.indices;
+      cell.indices = undefined;
       cell.children = this.acquireChildrenArray();
       for (const previousIndex of existing) {
         this.insertIntoChild(cell, previousIndex, depth + 1);
@@ -124,6 +177,9 @@ export class BarnesHutOctree {
   }
 
   private accumulate(cell: OctreeCell): void {
+    const at = this.used;
+    this.ordered[at / 6] = cell;
+    this.used += 6;
     let mass = 0;
     let sumX = 0;
     let sumY = 0;
@@ -141,6 +197,7 @@ export class BarnesHutOctree {
       }
     } else {
       for (const index of cell.indices ?? []) {
+        this.leaves[index] = at;
         const offset = index * 3;
         mass += 1;
         sumX += this.positions[offset] ?? 0;
@@ -152,45 +209,12 @@ export class BarnesHutOctree {
     cell.centerOfMassX = mass === 0 ? cell.centerX : sumX / mass;
     cell.centerOfMassY = mass === 0 ? cell.centerY : sumY / mass;
     cell.centerOfMassZ = mass === 0 ? cell.centerZ : sumZ / mass;
-  }
-
-  private applyCell(
-    cell: OctreeCell,
-    targetIndex: number,
-    containsTarget: boolean,
-    output: Float64Array,
-    options: BarnesHutOptions
-  ): void {
-    if (cell.mass === 0) {
-      return;
-    }
-    if (!cell.children) {
-      this.applyLeafMasses(cell.indices ?? [], targetIndex, output, options);
-      return;
-    }
-
-    const targetOffset = targetIndex * 3;
-    const dx = cell.centerOfMassX - (this.positions[targetOffset] ?? 0);
-    const dy = cell.centerOfMassY - (this.positions[targetOffset + 1] ?? 0);
-    const dz = this.dimensions === 3 ? cell.centerOfMassZ - (this.positions[targetOffset + 2] ?? 0) : 0;
-    const distance = Math.hypot(dx, dy, dz);
-    const cellSize = cell.halfExtent * 2;
-    if (!containsTarget && distance > 0 && cellSize / distance < options.theta) {
-      this.applyMass(targetIndex, -1, cell.mass, output, options, {
-        x: cell.centerOfMassX,
-        y: cell.centerOfMassY,
-        z: cell.centerOfMassZ
-      });
-      return;
-    }
-
-    const targetChild = this.childIndexFor(cell, targetIndex);
-    for (let childIndex = 0; childIndex < this.childCount(); childIndex += 1) {
-      const child = cell.children[childIndex];
-      if (child) {
-        this.applyCell(child, targetIndex, containsTarget && childIndex === targetChild, output, options);
-      }
-    }
+    this.cells[at] = cell.centerOfMassX;
+    this.cells[at + 1] = cell.centerOfMassY;
+    this.cells[at + 2] = cell.centerOfMassZ;
+    this.cells[at + 3] = cell.halfExtent * 2;
+    this.cells[at + 4] = cell.mass;
+    this.cells[at + 5] = this.used;
   }
 
   /**
@@ -225,14 +249,13 @@ export class BarnesHutOctree {
     sourceIndex: number,
     sourceMass: number,
     output: Float64Array,
-    options: BarnesHutOptions,
-    explicitPosition?: { x: number; y: number; z: number }
+    options: BarnesHutOptions
   ): void {
     const targetOffset = targetIndex * 3;
     const sourceOffset = sourceIndex * 3;
-    const sourceX = explicitPosition?.x ?? this.positions[sourceOffset] ?? 0;
-    const sourceY = explicitPosition?.y ?? this.positions[sourceOffset + 1] ?? 0;
-    const sourceZ = options.dimensions === 3 ? explicitPosition?.z ?? this.positions[sourceOffset + 2] ?? 0 : 0;
+    const sourceX = this.positions[sourceOffset] ?? 0;
+    const sourceY = this.positions[sourceOffset + 1] ?? 0;
+    const sourceZ = options.dimensions === 3 ? this.positions[sourceOffset + 2] ?? 0 : 0;
     let dx = sourceX - (this.positions[targetOffset] ?? 0);
     let dy = sourceY - (this.positions[targetOffset + 1] ?? 0);
     let dz = options.dimensions === 3 ? sourceZ - (this.positions[targetOffset + 2] ?? 0) : 0;
@@ -277,7 +300,9 @@ export class BarnesHutOctree {
       mass: 0,
       centerOfMassX: 0,
       centerOfMassY: 0,
-      centerOfMassZ: 0
+      centerOfMassZ: 0,
+      indices: undefined,
+      children: undefined
     };
     this.cellPool[this.cellCursor] = cell;
     this.cellCursor += 1;
@@ -289,8 +314,8 @@ export class BarnesHutOctree {
     cell.centerOfMassX = 0;
     cell.centerOfMassY = 0;
     cell.centerOfMassZ = 0;
-    delete cell.indices;
-    delete cell.children;
+    cell.indices = undefined;
+    cell.children = undefined;
     return cell;
   }
 

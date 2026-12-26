@@ -2,10 +2,10 @@
   "schema": "public-release-manifest/v1",
   "project": "tsl-smooth-graph",
   "status": "pass",
-  "generated_at_utc": "2026-10-17T18:27:48.506Z",
+  "generated_at_utc": "2026-12-26T01:05:29.696Z",
   "fingerprint_algorithm": "sha256-json-file-table-v1",
   "fingerprint_definition": "SHA256(UTF8(JSON.stringify({schema:\"public-source-content/v1\",files:<ordered path,bytes,sha256 table>}) + \"\\n\"))",
-  "source_fingerprint_sha256": "cf47b31c0c35c94a93e4e97ab76aa7442c0f17f4f8b5c14a8f7123a7a7ffcfde",
+  "source_fingerprint_sha256": "9ceab284acf987d872770a4aac342dbcefb20e9458579e24edff261157aa2175",
   "self_manifest_exclusion": "PUBLIC_MANIFEST.json",
   "manifest_complete": true,
   "verification_exclusions": [
@@ -13,10 +13,10 @@
     "dist",
     "node_modules"
   ],
-  "file_count": 169,
-  "total_file_bytes": 2626186,
-  "scanned_text_files": 163,
-  "binary_ascii_string_scans": 6,
+  "file_count": 214,
+  "total_file_bytes": 3289893,
+  "scanned_text_files": 199,
+  "binary_ascii_string_scans": 15,
   "files": [
     {
       "path": ".gitattributes",
@@ -35,13 +35,13 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 317,
-      "sha256": "4ef64e22ef1cd74d016fd8d4d69cf6be405131918d04368eb5d994e5c95a084a"
+      "bytes": 400,
+      "sha256": "f8a109664918af861430fc7b4c70978391ac8e4e4022a948da705259a4e58431"
     },
     {
       "path": "CONTRIBUTING.md",
-      "bytes": 1831,
-      "sha256": "fa3a73a7f7550c455498dee2c688af3749984355f0132fa10aed6680ce049d8f"
+      "bytes": 1829,
+      "sha256": "16ec3061c6f1b40d154ca1fe16b27f0ef74874226ad3123f1853b8eca3da64c2"
     },
     {
       "path": "LICENSE",
@@ -50,13 +50,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 6569,
-      "sha256": "9b3a52c258d73e7a8bdedeae7a615c0023f58ba5e94ab786d59c1934a162b5dd"
+      "bytes": 7355,
+      "sha256": "2c1ed55a9a941cca15444173501162bf06e9c0fa9068c94cf6555a32b55c2049"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 1060,
-      "sha256": "c6b50661ee85dd46ba9ab1b69d07771b16238cf698386e651eb47627c6822258"
+      "bytes": 1447,
+      "sha256": "f5f1be364bf6f3000f3a6e9d73b0b4395b5975da473cab5d1ea38cdefab66c27"
     },
     {
       "path": "design-qa.md",
@@ -65,8 +65,8 @@
     },
     {
       "path": "docs/API.md",
-      "bytes": 4212,
-      "sha256": "259617f2fa7b078eb864e6d569f2907326f60757e2b7a077635c9083a1b911ae"
+      "bytes": 4726,
+      "sha256": "98b5f69415fc52d53e7f3630c28d1e3d1391b34517aa5646d6e4db7630dda12a"
     },
     {
       "path": "docs/ARCHITECTURE.md",
@@ -74,29 +74,44 @@
       "sha256": "adcfaef1a3028f06110183557881aa037f4ae497ff0d719845ce06384ce4ab7c"
     },
     {
+      "path": "docs/BENCHMARKS.md",
+      "bytes": 6447,
+      "sha256": "470d120c7c4439974c3ce0a87dc9f8d242fca6b96c3c45e30834caf028893b57"
+    },
+    {
       "path": "docs/DEPLOYMENT.md",
-      "bytes": 6348,
-      "sha256": "9b343086e8654bef5dad939f5bdac46db19929e2794225f77aa4d42934799ec4"
+      "bytes": 6559,
+      "sha256": "01545690614b2bc6b10ff7258c7e6ccb3762c34db2fcaf3083322473550df15c"
+    },
+    {
+      "path": "docs/LAUNCH.md",
+      "bytes": 3034,
+      "sha256": "d7b4b51d8b0101c0b45473ff00ca6573b8ccee338c1a69952b5d572d49b3121e"
+    },
+    {
+      "path": "docs/MIGRATION.md",
+      "bytes": 8141,
+      "sha256": "3bbddd9d3183881b219b0e003ffff6cce041634d1acc99e6e332de0aa2287c56"
     },
     {
       "path": "docs/PACKAGE_EXPORTS.md",
-      "bytes": 7129,
-      "sha256": "46610b22d1e4ce51e3704d9ff20bcd30b2e14d1e76c947fc45c02a9b3148b1d5"
+      "bytes": 8047,
+      "sha256": "029623e40b36f0751cbb6e13808aecf383425c77a066693316e2f56c86bffec6"
     },
     {
       "path": "docs/PACKAGE_README.md",
-      "bytes": 1788,
-      "sha256": "873bdeb6e5d08c91edbb9681c9fd68014389bd6895bcad63cdd1b236a66269f8"
+      "bytes": 2621,
+      "sha256": "adcc523c4806fd354f3e3b08687c1d543af3287b99584151ac0a50feaec350fb"
     },
     {
       "path": "docs/VERIFICATION.md",
-      "bytes": 2871,
-      "sha256": "46e896453ace918f0b8432c2a61f159e1007cf9938893dbae0fcc3db9e0fb579"
+      "bytes": 3432,
+      "sha256": "a008b2881c8b08d5d7757b90008f0a731347cadce33cd079bc30ce4ea26688a7"
     },
     {
       "path": "docs/VIDEO_REFERENCE_WORKFLOW.md",
-      "bytes": 17293,
-      "sha256": "9c0699cd0d445d25dc195a29203253676459f32e652543e041a74f49c4ddbea2"
+      "bytes": 17838,
+      "sha256": "eff1e9b268e773f07a2d44f9338a6ca8c3f209807f4fdd9db107767bc76bcf42"
     },
     {
       "path": "docs/licenses/three-MIT.txt",
@@ -152,6 +167,16 @@
       "path": "examples/headless.mjs",
       "bytes": 550,
       "sha256": "930e0f1cae86b7c1183841a5704d5bc04b84993d6dc3084fcffd85c07fb31e8c"
+    },
+    {
+      "path": "examples/react/index.html",
+      "bytes": 1984,
+      "sha256": "efd444e3cb974eecef2a6f02b2700deb61935c01a434265b424603d87a7b8d72"
+    },
+    {
+      "path": "examples/react/stations.js",
+      "bytes": 3125,
+      "sha256": "98fef06315cbda8283dc31796be2c91c7adec21dcfbbb99d5f365ba0c1fb2ca3"
     },
     {
       "path": "examples/showcase/examples/basic/index.html",
@@ -319,9 +344,119 @@
       "sha256": "f1b0b53e3a891cb8aeb2abd0be4952653a8fa5c0a40e34942d11a79bc590cf77"
     },
     {
+      "path": "examples/showcase/films/catalog.js",
+      "bytes": 1070,
+      "sha256": "d861a91e80bb5659e7f096e751efa8b60093914cdef21ae72bf9ad088c3ba3ab"
+    },
+    {
+      "path": "examples/showcase/films/crowd-test.js",
+      "bytes": 2962,
+      "sha256": "5e5776d2f735d67144fd1a15c57c066919f1f0a48756e002f1c2a014257d4885"
+    },
+    {
+      "path": "examples/showcase/films/field-notes.js",
+      "bytes": 5765,
+      "sha256": "28dd597fd9aac5df7e4639c65863f0570af1b1c66c7d62ca702f390903739bf6"
+    },
+    {
+      "path": "examples/showcase/films/films.css",
+      "bytes": 8069,
+      "sha256": "4d61c0f7b56e6e49b8a05ca704c3669f4ea8acf4873b924da232e8ef2a32b324"
+    },
+    {
+      "path": "examples/showcase/films/glass-foundry.js",
+      "bytes": 4782,
+      "sha256": "3b9b45daccb633a00c6410eaf5e1cf4c0cc8df200779160fcc123dea3c75138c"
+    },
+    {
+      "path": "examples/showcase/films/index.html",
+      "bytes": 3971,
+      "sha256": "30cc41f33082542b00b62cf36c1520a709bfed072aa31e6c59be214d2255d19f"
+    },
+    {
+      "path": "examples/showcase/films/kit.js",
+      "bytes": 3724,
+      "sha256": "5f49b1092216a64fc6ed1f7a4e876f0a440dc36bc78f4f36068e38d8d483fdbe"
+    },
+    {
+      "path": "examples/showcase/films/night-shift.js",
+      "bytes": 9276,
+      "sha256": "f73c8dff689e8b36ca68d7c4c6fa9a26d5ebc46c46861e1cde12c4450f9fc8cc"
+    },
+    {
+      "path": "examples/showcase/films/paper-city.js",
+      "bytes": 4875,
+      "sha256": "7005cda9fe47bf6a3f6375396211b95d56b4500c25e15cd5d374b8cfb8b996ed"
+    },
+    {
+      "path": "examples/showcase/films/solar-weather.js",
+      "bytes": 4990,
+      "sha256": "350cd0d7ed956e35c03636f8fa0bae9abccce459a33880f8f062086a823573de"
+    },
+    {
+      "path": "examples/showcase/films/stills/crowd-test.webp",
+      "bytes": 21776,
+      "sha256": "32b0e17592ff866b3b35d5df5014d24c137c42b588478cfae2149d79569ad603"
+    },
+    {
+      "path": "examples/showcase/films/stills/field-notes.webp",
+      "bytes": 26976,
+      "sha256": "23d6169f357b6d98d87f66b954fc625c43fd5f357987f0e184a465d4f32f0905"
+    },
+    {
+      "path": "examples/showcase/films/stills/glass-foundry.webp",
+      "bytes": 11884,
+      "sha256": "76bf588e55cbe827713903a072c7c639839d6d6510cb3948845a5def6aa1c2b3"
+    },
+    {
+      "path": "examples/showcase/films/stills/night-shift.webp",
+      "bytes": 61200,
+      "sha256": "c57a06e36a1f972499c3818386d9cdf9db271ad804c349fe4a236415aa5e0a79"
+    },
+    {
+      "path": "examples/showcase/films/stills/paper-city.webp",
+      "bytes": 43700,
+      "sha256": "50253efec7e497cd13a3318dc1e6e166c0177c1c725fd819f4444bf36260e77c"
+    },
+    {
+      "path": "examples/showcase/films/stills/poster.webp",
+      "bytes": 206946,
+      "sha256": "aa9f952c166e51bf9b8fe1a8116255ee37cc2273425e3f0e54f4dfb454f2bf59"
+    },
+    {
+      "path": "examples/showcase/films/stills/solar-weather.webp",
+      "bytes": 24194,
+      "sha256": "8c366517cd3fe3abbd14e13a7a3870fc839d560152fdea029888289a546efcbd"
+    },
+    {
+      "path": "examples/showcase/films/stills/switchboard.webp",
+      "bytes": 29568,
+      "sha256": "0ad63abaec268aec3ad6c2bb745d62842a4854d56fc7601a0a6d5478ab0aad8f"
+    },
+    {
+      "path": "examples/showcase/films/stills/tidal-archive.webp",
+      "bytes": 53338,
+      "sha256": "bc0349022b69bc70a64a40d74c101296a50930ba2f78881b943588818a7531a0"
+    },
+    {
+      "path": "examples/showcase/films/switchboard.js",
+      "bytes": 3912,
+      "sha256": "8a433e4c823afc010e8cc419ded234e971f8f2b892df46811b12d16b383fa39e"
+    },
+    {
+      "path": "examples/showcase/films/tidal-archive.js",
+      "bytes": 4185,
+      "sha256": "d0874380c3c4e657a3661bac2088982bcc6ae2c163c80b3b972321818a38d200"
+    },
+    {
+      "path": "examples/showcase/films/viewer.js",
+      "bytes": 10883,
+      "sha256": "62e90de4ba0fa30f8bd08b2e96a7d36ac1b2517afae277719afb8157fd4cf7a1"
+    },
+    {
       "path": "examples/showcase/index.html",
-      "bytes": 4896,
-      "sha256": "ec48bb42521739e311f39ae873f9725491dd9d1c49868082d4d1291e98daeda3"
+      "bytes": 4952,
+      "sha256": "cb79b936df56738f39f009934f148dd451972640bbdf2eed9bf3c6b03479055d"
     },
     {
       "path": "examples/showcase/media/corpus-atlas.png",
@@ -370,13 +505,13 @@
     },
     {
       "path": "package.json",
-      "bytes": 2724,
-      "sha256": "97477bc13754b705c41f6a8eb8a9ad3169db930c5c2e1b33c5d0318a85e1442d"
+      "bytes": 3146,
+      "sha256": "df20ccc7c4652bcfc331a3797e96e2e03f0a1ab78b58c4833ac894dcd0abae84"
     },
     {
       "path": "pnpm-lock.yaml",
-      "bytes": 2694,
-      "sha256": "bd175163b0cc645f6f85970fa56bf4afd5e3350af09cf758b98f1935a5f5324c"
+      "bytes": 12736,
+      "sha256": "f25833a03adc8e4ad468f6f41fac5337e76f2248d80f066b3485f200033d9a14"
     },
     {
       "path": "project.tasks.json",
@@ -385,8 +520,8 @@
     },
     {
       "path": "public-source.json",
-      "bytes": 292,
-      "sha256": "26d6ce15fd4944767efa490c58fa2b79641b9ac788ec73002a7b51a523983879"
+      "bytes": 390,
+      "sha256": "30e4953ae23e4d3e1ccb7cce5ea6291b54afcee2465f12e5c476c99a3e8c2274"
     },
     {
       "path": "run.cmd",
@@ -409,24 +544,64 @@
       "sha256": "19d0a883f12d25c6a623a183f3ea080956449379aaf3d35ea3ce9a07b7aff709"
     },
     {
+      "path": "scripts/bench/build.mjs",
+      "bytes": 999,
+      "sha256": "89c29db2f6ff198781951f706e5e6f453c172082ef9d3f7010663e97b333c154"
+    },
+    {
+      "path": "scripts/bench/original.js",
+      "bytes": 980,
+      "sha256": "b447bba165b3649b71347b88fb384911249f94e525ad3b2790537545a81af74d"
+    },
+    {
+      "path": "scripts/bench/run.js",
+      "bytes": 2847,
+      "sha256": "418ce8311a708913f4d1405818e77098abfc86a4344b0a3a51fd044c40d3317e"
+    },
+    {
+      "path": "scripts/bench/run.py",
+      "bytes": 2397,
+      "sha256": "f73923f124207e7fdeb45796f898ba1808e88526813878d380f96a70fd95ee77"
+    },
+    {
+      "path": "scripts/bench/stage.js",
+      "bytes": 1354,
+      "sha256": "630d8503c59db51018b70b36afd260374e6d2ef6369f20a8c8d819fb502efb18"
+    },
+    {
+      "path": "scripts/bench/upstream.js",
+      "bytes": 861,
+      "sha256": "fc3e7ac211b84b9859353249b9d0b9b83ad358ee93466f3fec758f9f3a11a01e"
+    },
+    {
       "path": "scripts/browser/static-server.mjs",
       "bytes": 5867,
       "sha256": "e1a0c231002d693e9648c1e3545a8c4467ce12cd79c3ffb51b0459aa7f614d30"
     },
     {
+      "path": "scripts/browser/verify-films.py",
+      "bytes": 9553,
+      "sha256": "c6523de6fab763113c9a1c406ffe4920e2ece86726d50dcde1f0791ac1e7805a"
+    },
+    {
       "path": "scripts/build-pages.mjs",
-      "bytes": 7240,
-      "sha256": "c1caec4e172a9d146d7a0a567315246d5165ca219d52499a72c4627373479d22"
+      "bytes": 7759,
+      "sha256": "a965f7734e9de9cc673cbf8e77547c5bd6d2f2fa50d250d176947f7153fb7031"
+    },
+    {
+      "path": "scripts/build-react.mjs",
+      "bytes": 2099,
+      "sha256": "0e6d4f3fadb5a031490a6005d085d803f14f0bcf22b3c7e5e1f2bb64f3340a65"
     },
     {
       "path": "scripts/check-docs.mjs",
-      "bytes": 1991,
-      "sha256": "835ac10050882d386edd9a937c068bc768f1d14581ab56ddb5513ce7e752ca93"
+      "bytes": 2156,
+      "sha256": "ace2753e2781a670d72591a3a9f98a46b10fefb52571adf4082f533428415bd7"
     },
     {
       "path": "scripts/pack.mjs",
-      "bytes": 12580,
-      "sha256": "163f0402b5f0577140e2383fe2806550500a16d4bea0f29bc293bc78a51d7edf"
+      "bytes": 12778,
+      "sha256": "16d64f84443de7811ad017e34f40f39c3fa505f218467a249554414e3b584008"
     },
     {
       "path": "scripts/pages-status.mjs",
@@ -440,13 +615,13 @@
     },
     {
       "path": "scripts/showcase-server.mjs",
-      "bytes": 1798,
-      "sha256": "fe26b681b22109aedcc2ac00f9b47b0b3baceac7666c6b8102b3d7b3152572d2"
+      "bytes": 2038,
+      "sha256": "bc7c957b9bb0e921bb48f15531af2f5f727508627ff606b04d3f8fc974f01a0a"
     },
     {
       "path": "scripts/verify-package.mjs",
-      "bytes": 11452,
-      "sha256": "2cd2609e303b762c5d29061412ab8d94e7efd2f330b8cfa20d60ad8dca71a68a"
+      "bytes": 12923,
+      "sha256": "166f0d3fb43574e0a1c87e72e206648689238859ae01ba6f0ae49b4b3f8d85da"
     },
     {
       "path": "source/README.md",
@@ -545,13 +720,13 @@
     },
     {
       "path": "source/layout/BarnesHutOctree.ts",
-      "bytes": 10822,
-      "sha256": "d38ec144e566d2fa999803492ef430c4fe85eb151407bd1dbda389365a204938"
+      "bytes": 12219,
+      "sha256": "13856f8473f18307cf735bd1e867f1a2ff8fa1f1b79d8d37936562701d34ccc7"
     },
     {
       "path": "source/layout/ForceLayout.ts",
-      "bytes": 38844,
-      "sha256": "f5e30cc7875ea62ad898254e8b066b74a079b71710b10394ff50f45efd5e15ac"
+      "bytes": 38861,
+      "sha256": "140bbef67cabb6fccacd9001c45aeea463d2b9f9b5796f6e68c984c3049ae3fe"
     },
     {
       "path": "source/layout/LayoutBridge.ts",
@@ -609,6 +784,21 @@
       "sha256": "38183aea620ee6b711fec51380c32dcd3dc52093de9bdd7c8650e32cdc047292"
     },
     {
+      "path": "source/react/index.ts",
+      "bytes": 16062,
+      "sha256": "5345ef2e2c1376c781fc83ea08fe74840fadc1fa9db484a7d3b5caf5fbdbd8ba"
+    },
+    {
+      "path": "source/react/playback.ts",
+      "bytes": 664,
+      "sha256": "47ac44eb8bf6a02d56b18bd2bec92633f3089ef3d30bf4a3c8e4ef37f80a1a18"
+    },
+    {
+      "path": "source/react/solver.ts",
+      "bytes": 3659,
+      "sha256": "311077828376c13f1416d307ade6cd5a83c51442a0c5ff2ab9004f2b85dd8b48"
+    },
+    {
       "path": "source/render/InstancedGraphLayers.ts",
       "bytes": 2542,
       "sha256": "43e8a4cdad35cc405a27c3e86fc4571e461c00250f2764bbd7a3cb319e0f46d4"
@@ -642,6 +832,26 @@
       "path": "source/render/TslGraphLayers.ts",
       "bytes": 32950,
       "sha256": "8a62399ff153b9f6b4b0a5c47e3c4d69b3ae2298bee7c5ed0524004bd16ea5d7"
+    },
+    {
+      "path": "source/stage/graph.ts",
+      "bytes": 5996,
+      "sha256": "a0cb6471f134e57ec6033af4b4f9c5431bc0fdccd4ea625eb49f3fe8675e813a"
+    },
+    {
+      "path": "source/stage/index.ts",
+      "bytes": 8716,
+      "sha256": "0c196f78361f058abf0e74608fc9ce22ee5b631851acb81d1b04f02e245e60d0"
+    },
+    {
+      "path": "source/stage/particles.ts",
+      "bytes": 1954,
+      "sha256": "a8f7a855b2e210e72f7f9d1667cddcb602cc08824c493ea067c47d6ae2163c28"
+    },
+    {
+      "path": "source/stage/shaders.ts",
+      "bytes": 2204,
+      "sha256": "8bd1adc4e8ab30fe2624b2cef3188e36fd8ae037410156d2c9ae6641a8b1391c"
     },
     {
       "path": "source/worker/force-worker-entry.ts",
@@ -725,8 +935,8 @@
     },
     {
       "path": "tests/browser/static-server.test.mjs",
-      "bytes": 18105,
-      "sha256": "18159dff8cf7cd8872e5c181e65caef3c4827456fbe5a3b4a21807a6c04d982b"
+      "bytes": 18120,
+      "sha256": "40befa4ee5bf238f787917ae149952a35f63a9c765f3abda9778a8b9da0f0a2b"
     },
     {
       "path": "tests/package/consumer-headless.ts",
@@ -734,9 +944,19 @@
       "sha256": "5e21872019e88d7f5049d8aadc576d0771ad1d808791ad8b1a21d0b0ccbdcff8"
     },
     {
+      "path": "tests/package/consumer-optional.mjs",
+      "bytes": 536,
+      "sha256": "a40466f832b56e348b0d7be1b23ffde52cec1bf3c1c3dd3c0b852d0b2facb069"
+    },
+    {
+      "path": "tests/package/consumer-optional.ts",
+      "bytes": 996,
+      "sha256": "238cb208fdf69298dc897e71012d7c48f3ec4f709b545b3dec9128dd09341b82"
+    },
+    {
       "path": "tests/package/consumer-smoke.mjs",
-      "bytes": 4687,
-      "sha256": "c73b1ccbdbc126aa4486edd564c11b888db0165698939d28b3b209099a0f6108"
+      "bytes": 4950,
+      "sha256": "cbb9b4ea0740a1c64d2b7855157b642a511351f5791e423cdd0a9c0f148771b6"
     },
     {
       "path": "tests/package/consumer-types.ts",
@@ -745,8 +965,8 @@
     },
     {
       "path": "tests/package/public-api-baseline.json",
-      "bytes": 6391,
-      "sha256": "26d707fcf1a36265cd5c6b63c021a981442cde81ea6f670991e0eae22656b1a6"
+      "bytes": 7027,
+      "sha256": "c48e47b3ca0da7ec8c23b6aab6291cf5f5a5846005722f50f78fed3fc7d4be25"
     },
     {
       "path": "tests/product/README.md",
@@ -785,8 +1005,8 @@
     },
     {
       "path": "tests/product/layout-bridge.test.ts",
-      "bytes": 20642,
-      "sha256": "58b16f3fdcd0b3d30f4b126b60afeec03cfbd99f1da91feeb4c0528de4f82a9d"
+      "bytes": 22465,
+      "sha256": "5701f115e4ab500ebbae8bee3d9a2fc041cf8a3aa811944f61500d5f7aca4cd1"
     },
     {
       "path": "tests/product/layout.test.ts",
@@ -819,6 +1039,11 @@
       "sha256": "7581a45e4594c213f0aad586cedbd320796ec45569932d34d2f6df98db60742c"
     },
     {
+      "path": "tests/product/stage.test.ts",
+      "bytes": 7655,
+      "sha256": "9d8d61fc941c9f88aa3979ae50da02e43b5d64c04ffc72d325c318bf5045baab"
+    },
+    {
       "path": "tests/product/three-adapter.test.ts",
       "bytes": 46783,
       "sha256": "566ecf1e6eedd042397a96414395d905030348b477a033edd831112ab8da800d"
@@ -835,18 +1060,18 @@
     },
     {
       "path": "tests/tooling/package-readme.test.mjs",
-      "bytes": 1695,
-      "sha256": "85f70e56afb3e21ed377f95b98d1093cbc2ca1a869f7921f8e23a52e3c25e0c7"
+      "bytes": 1696,
+      "sha256": "42deaa073149f50d543fbcaf04193bb2e34b5dd94f5dbcaf2e464052dd57d488"
     },
     {
       "path": "tests/tooling/package-review.test.mjs",
-      "bytes": 6700,
-      "sha256": "2974d1de6f5b10d548a807e69be35f9c97df16a219ff1dcba43ce5fee5168cb6"
+      "bytes": 7364,
+      "sha256": "b283369df5ffcbba096606353c01bd5e6031ef3d2342ac53b99228eeaf26f3d6"
     },
     {
       "path": "tests/tooling/pages-build.test.mjs",
-      "bytes": 16032,
-      "sha256": "3795bd356e6865d277ed294363aead0eca8830d120b19991c94724129aa3bf1d"
+      "bytes": 16567,
+      "sha256": "ff8dbe956ad0b8ed36c9e4b8b792da02ba79e88220115fb56a7028c198087fe5"
     },
     {
       "path": "tests/tooling/task-menu.test.mjs",
@@ -865,6 +1090,96 @@
     }
   ],
   "media_approvals": [
+    {
+      "path": "examples/showcase/examples/search-scan/media/search-scan-overview.jpg",
+      "sha256": "624443f93b58be1c37a720e341283b51b33eb447f9c9e8ce88708d15d216116a",
+      "reviewer": "assistant/root",
+      "capture_record": "design-qa.md",
+      "reason": "Opened and visually inspected the actual implementation-only browser capture: synthetic graph vocabulary and controls, with explicit Canvas2D fallback label. It contains no supplied video frame, private document, original upload name, or machine path.",
+      "provenance": "synthetic-browser-capture",
+      "review_status": "carried-forward-identical-bytes"
+    },
+    {
+      "path": "examples/showcase/films/stills/crowd-test.webp",
+      "sha256": "32b0e17592ff866b3b35d5df5014d24c137c42b588478cfae2149d79569ad603",
+      "reviewer": "Codex/root",
+      "capture_record": "docs/LAUNCH.md",
+      "reason": "Synthetic scene rendered locally in Chromium. Inspected for legibility and private details.",
+      "provenance": "synthetic-capture",
+      "review_status": "reviewed"
+    },
+    {
+      "path": "examples/showcase/films/stills/field-notes.webp",
+      "sha256": "23d6169f357b6d98d87f66b954fc625c43fd5f357987f0e184a465d4f32f0905",
+      "reviewer": "Codex/root",
+      "capture_record": "docs/LAUNCH.md",
+      "reason": "Synthetic scene rendered locally in Chromium. Inspected for legibility and private details.",
+      "provenance": "synthetic-capture",
+      "review_status": "reviewed"
+    },
+    {
+      "path": "examples/showcase/films/stills/glass-foundry.webp",
+      "sha256": "76bf588e55cbe827713903a072c7c639839d6d6510cb3948845a5def6aa1c2b3",
+      "reviewer": "Codex/root",
+      "capture_record": "docs/LAUNCH.md",
+      "reason": "Synthetic scene rendered locally in Chromium. Inspected for legibility and private details.",
+      "provenance": "synthetic-capture",
+      "review_status": "reviewed"
+    },
+    {
+      "path": "examples/showcase/films/stills/night-shift.webp",
+      "sha256": "c57a06e36a1f972499c3818386d9cdf9db271ad804c349fe4a236415aa5e0a79",
+      "reviewer": "Codex/root",
+      "capture_record": "docs/LAUNCH.md",
+      "reason": "Synthetic scene rendered locally in Chromium. Inspected for legibility and private details.",
+      "provenance": "synthetic-capture",
+      "review_status": "reviewed"
+    },
+    {
+      "path": "examples/showcase/films/stills/paper-city.webp",
+      "sha256": "50253efec7e497cd13a3318dc1e6e166c0177c1c725fd819f4444bf36260e77c",
+      "reviewer": "Codex/root",
+      "capture_record": "docs/LAUNCH.md",
+      "reason": "Synthetic scene rendered locally in Chromium. Inspected for legibility and private details.",
+      "provenance": "synthetic-capture",
+      "review_status": "reviewed"
+    },
+    {
+      "path": "examples/showcase/films/stills/poster.webp",
+      "sha256": "aa9f952c166e51bf9b8fe1a8116255ee37cc2273425e3f0e54f4dfb454f2bf59",
+      "reviewer": "Codex/root",
+      "capture_record": "docs/LAUNCH.md",
+      "reason": "Synthetic scene rendered locally in Chromium. Inspected for legibility and private details.",
+      "provenance": "synthetic-capture",
+      "review_status": "reviewed"
+    },
+    {
+      "path": "examples/showcase/films/stills/solar-weather.webp",
+      "sha256": "8c366517cd3fe3abbd14e13a7a3870fc839d560152fdea029888289a546efcbd",
+      "reviewer": "Codex/root",
+      "capture_record": "docs/LAUNCH.md",
+      "reason": "Synthetic scene rendered locally in Chromium. Inspected for legibility and private details.",
+      "provenance": "synthetic-capture",
+      "review_status": "reviewed"
+    },
+    {
+      "path": "examples/showcase/films/stills/switchboard.webp",
+      "sha256": "0ad63abaec268aec3ad6c2bb745d62842a4854d56fc7601a0a6d5478ab0aad8f",
+      "reviewer": "Codex/root",
+      "capture_record": "docs/LAUNCH.md",
+      "reason": "Synthetic scene rendered locally in Chromium. Inspected for legibility and private details.",
+      "provenance": "synthetic-capture",
+      "review_status": "reviewed"
+    },
+    {
+      "path": "examples/showcase/films/stills/tidal-archive.webp",
+      "sha256": "bc0349022b69bc70a64a40d74c101296a50930ba2f78881b943588818a7531a0",
+      "reviewer": "Codex/root",
+      "capture_record": "docs/LAUNCH.md",
+      "reason": "Synthetic scene rendered locally in Chromium. Inspected for legibility and private details.",
+      "provenance": "synthetic-capture",
+      "review_status": "reviewed"
+    },
     {
       "path": "examples/showcase/media/corpus-atlas.png",
       "sha256": "82e27c239315a29fdd91b9b2928c002830a72b5aa405781f97c84247f3ad1c5e",
@@ -914,69 +1229,106 @@
       "provenance": "synthetic-capture",
       "review_status": "carried-forward-identical-bytes",
       "reviewed_manifest_generated_at_utc": "2026-10-01T02:47:51.564Z"
-    },
-    {
-      "path": "examples/showcase/examples/search-scan/media/search-scan-overview.jpg",
-      "sha256": "624443f93b58be1c37a720e341283b51b33eb447f9c9e8ce88708d15d216116a",
-      "reviewer": "assistant/root",
-      "capture_record": "design-qa.md",
-      "reason": "Opened and visually inspected the actual implementation-only browser capture: synthetic graph vocabulary and controls, with explicit Canvas2D fallback label. It contains no supplied video frame, private document, original upload name, or machine path.",
-      "provenance": "synthetic-browser-capture",
-      "review_status": "carried-forward-identical-bytes"
     }
   ],
   "reviewed_exceptions": [],
   "review": {
-    "kind": "corpus-reduced-motion-demand-rendering-bounded-source-delta",
-    "reviewer": "assistant/root",
-    "independent_reviewer": "assistant/tsl_remote_review",
-    "public_base_revision": "caa8b5033fcca94dd2d0292628c49851ec4f38b3",
-    "reviewed_candidate_revision": "5826a402646c4d1eb1c757f1af41d29d7c12c109",
-    "previous_source_fingerprint_sha256": "67da4d0c80da585e88d8b6eb172340a7ffabaf0c52de2fa554c4d321d08a0418",
-    "previous_manifest_sha256": "4c8a7070fbcf25a6d8c3c97bb023a606b4428bfcf83587096dcc35506e07f812",
-    "allowlist": [
+    "kind": "public-release-candidate",
+    "reviewer": "Codex/root",
+    "base_commit": "c6c170a42bf05f366a2e3acec00a581c4a64fee4",
+    "added": [
+      "docs/BENCHMARKS.md",
+      "docs/LAUNCH.md",
+      "docs/MIGRATION.md",
+      "examples/react/index.html",
+      "examples/react/stations.js",
+      "examples/showcase/films/catalog.js",
+      "examples/showcase/films/crowd-test.js",
+      "examples/showcase/films/field-notes.js",
+      "examples/showcase/films/films.css",
+      "examples/showcase/films/glass-foundry.js",
+      "examples/showcase/films/index.html",
+      "examples/showcase/films/kit.js",
+      "examples/showcase/films/night-shift.js",
+      "examples/showcase/films/paper-city.js",
+      "examples/showcase/films/solar-weather.js",
+      "examples/showcase/films/stills/crowd-test.webp",
+      "examples/showcase/films/stills/field-notes.webp",
+      "examples/showcase/films/stills/glass-foundry.webp",
+      "examples/showcase/films/stills/night-shift.webp",
+      "examples/showcase/films/stills/paper-city.webp",
+      "examples/showcase/films/stills/poster.webp",
+      "examples/showcase/films/stills/solar-weather.webp",
+      "examples/showcase/films/stills/switchboard.webp",
+      "examples/showcase/films/stills/tidal-archive.webp",
+      "examples/showcase/films/switchboard.js",
+      "examples/showcase/films/tidal-archive.js",
+      "examples/showcase/films/viewer.js",
+      "scripts/bench/build.mjs",
+      "scripts/bench/original.js",
+      "scripts/bench/run.js",
+      "scripts/bench/run.py",
+      "scripts/bench/stage.js",
+      "scripts/bench/upstream.js",
+      "scripts/browser/verify-films.py",
+      "scripts/build-react.mjs",
+      "source/react/index.ts",
+      "source/react/playback.ts",
+      "source/react/solver.ts",
+      "source/stage/graph.ts",
+      "source/stage/index.ts",
+      "source/stage/particles.ts",
+      "source/stage/shaders.ts",
+      "tests/package/consumer-optional.mjs",
+      "tests/package/consumer-optional.ts",
+      "tests/product/stage.test.ts"
+    ],
+    "changed": [
+      ".gitignore",
+      "CONTRIBUTING.md",
+      "docs/API.md",
+      "docs/DEPLOYMENT.md",
+      "docs/PACKAGE_EXPORTS.md",
+      "docs/PACKAGE_README.md",
       "docs/VERIFICATION.md",
-      "examples/corpus/corpus.js",
-      "examples/corpus/node-position-motion.js",
-      "scripts/run-tests.mjs",
-      "tests/browser/node-position-motion.test.mjs"
+      "examples/showcase/index.html",
+      "package.json",
+      "pnpm-lock.yaml",
+      "public-source.json",
+      "README.md",
+      "scripts/build-pages.mjs",
+      "scripts/check-docs.mjs",
+      "scripts/pack.mjs",
+      "scripts/showcase-server.mjs",
+      "scripts/verify-package.mjs",
+      "source/layout/BarnesHutOctree.ts",
+      "source/layout/ForceLayout.ts",
+      "tests/browser/static-server.test.mjs",
+      "tests/package/consumer-smoke.mjs",
+      "tests/package/public-api-baseline.json",
+      "tests/product/layout-bridge.test.ts",
+      "tests/tooling/package-readme.test.mjs",
+      "tests/tooling/package-review.test.mjs",
+      "tests/tooling/pages-build.test.mjs",
+      "THIRD_PARTY_NOTICES.md"
     ],
-    "evidence": [
-      "docs/VERIFICATION.md",
-      "tests/browser/node-position-motion.test.mjs"
+    "proof": [
+      "pnpm run check",
+      "pnpm run build:pages",
+      "python scripts/browser/verify-films.py"
     ],
-    "verification_receipt": {
-      "kind": "Local combined acceptance receipt retained separately by the owner",
-      "bytes": 452879,
-      "sha256": "046f607dc1784fea6420fd8cc40224892195b95f193f9a0d4511d28f866d5db2",
-      "producer_integration_fragment_sha256": "2c9cfa1e2908b2548068789da9c1a1726875541047b85f32104c2d73456758f8"
-    },
-    "mechanical_checks": [
-      "Current physical source equals the Git-tracked payload: 169 files, no source symlinks or extra ordinary files; only declared generated roots and root Git metadata excluded.",
-      "Independent history review found exactly five intended delta paths and seven new text blobs; no new binary media.",
-      "Bounded private-machine-path, private-key and provider-token patterns scanned across 163 text files and printable strings in six binary media files, with zero findings.",
-      "68 focused local Node tests passed: 15 Corpus motion/navigation and 53 incoming search-scan cases. Documentation checked 63 local links and six syntax checks passed.",
-      "Recorded actual Chrome 155 desktop 1280x900 and narrow 390x844 Corpus journeys ran WebGL2/TSL through ANGLE SwiftShader. Full motion redrew real nodes; reduced motion settled them, disabled breathing, and left zero settled graph draws over the bounded idle samples. Page disposal stopped measured task draws and frames.",
-      "All 40 runtime source files, lockfile, eight exports and dependency pins are unchanged. Existing 205-file pinned graph package was reused read-only and byte-verified; no archive upgrade is claimed.",
-      "All six original media approval objects and their file hashes remain unchanged."
-    ],
-    "pending_checks": [
-      "Fresh complete pnpm check and static Pages build have not been run locally; they remain required in the existing finite Demo Pages publication workflow.",
-      "New archive packaging, isolated package-consumer installation and npm registry publication are separate and were not performed."
-    ],
-    "provenance_note": "This is a bounded source inventory/disclosure and five-path delta review. Prior full-repository/Canvas results are historical at the referenced base revision and fingerprint, not fresh results for this renewal."
+    "checks": [
+      "Ordered inventory, source bounds, path and disclosure checks, byte-matched media approvals, product tests, documentation links and browser journeys."
+    ]
   },
   "findings_count": 0,
   "findings": [],
   "values_exposed": false,
-  "scope": "Current public source inventory and bounded five-path Corpus motion delta review. Separate receipts record focused checks, reused runtime provenance and Corpus browser qualification. Hosting and npm package release qualification remain separate.",
+  "scope": "Public product source and static examples. Checkout-only metadata, local tools and generated output are excluded. The archive and consumer have separate receipts.",
   "limitations": [
-    "Bounded pattern scans do not guarantee every credential or private datum was detected.",
-    "Historical media approval attributions are preserved only for identical bytes; no new media or independent human review is claimed.",
-    "Private source video, extracted frames and reference comparisons remain excluded from public source.",
-    "Current browser proof covers only the recorded Corpus desktop/narrow Chrome WebGL2/TSL ANGLE SwiftShader journeys. New search-scan GPU rendering, physical GPU/iOS support and general performance are not qualified.",
-    "Fresh full pnpm check, static Pages build and deployment were not completed locally. The existing publication workflow remains pending and must pass before live deployment can be claimed.",
-    "New package consumption, registry authentication, scope ownership and npm publishing are not established by this manifest.",
-    "Generated verification roots and root Git metadata are excluded; this manifest is excluded from its own fingerprint."
+    "Bounded pattern checks cannot exclude all private information. No independent human review is claimed.",
+    "Original media approvals are retained only for matching files.",
+    "Browser qualification is limited to the tested Chromium environment. Mobile interactions used emulation.",
+    "No hosted deployment or registry publication is implied. The manifest excludes itself and listed generated roots."
   ]
 }

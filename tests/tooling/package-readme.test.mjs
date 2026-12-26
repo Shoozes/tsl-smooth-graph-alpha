@@ -22,7 +22,7 @@ test('runtime archive keeps license/notices and source-map inputs without the so
   assert.ok(metadata.files.includes('THIRD_PARTY_NOTICES.md'));
   assert.ok(metadata.files.includes('docs/licenses/three-MIT.txt'));
   assert.ok(!metadata.files.some((file) => /^(?:examples|tests|scripts|project\.tasks)/.test(file)));
-  assert.equal(Object.keys(metadata.exports).length, 8);
+  assert.equal(Object.keys(metadata.exports).length, 10);
   const notice = await readFile(path.join(root, 'THIRD_PARTY_NOTICES.md'), 'utf8');
   const links = [...notice.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)].map((match) => match[1]);
   assert.deepEqual(links.sort(), ['LICENSE', 'docs/licenses/three-MIT.txt', 'package.json']);

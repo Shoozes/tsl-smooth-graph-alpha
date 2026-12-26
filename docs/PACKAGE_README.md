@@ -3,10 +3,26 @@
 Deterministic graph state and layout, with an optional injected Three.js/TSL
 renderer. The library is ESM TypeScript and MIT licensed.
 
+The stage entry adds renderer-independent paths, particle timing, graph indexing and directed layouts. The optional React entry renders flat and 3D graphs using React 18.2 or 19 and Three r185. Install matching React and Three declarations for TypeScript.
+
+```js
+import { createParticleStream, sampleLink } from '@ours/forcegraph-tsl/stage'
+
+const stream = createParticleStream({ limit: 64 })
+stream.emitParticle(0, 0, 800)
+stream.animate(400, (index, t) => {
+  const point = sampleLink({x:0,y:0,z:0}, {x:4,y:0,z:0}, t, 0.2)
+  console.log(index, point)
+})
+stream.clear()
+```
+
+Use a single host clock in milliseconds. The optional createGraphLayer takes an injected Three namespace, markers and indexed strokes. Its ShaderMaterial needs WebGLRenderer. The pure helpers work independently with an application's own projected overlay.
+
 Install the reviewed local archive into a consumer:
 
 ```sh
-npm install ./ours-forcegraph-tsl-0.3.0-alpha.1.tgz
+npm install ./ours-forcegraph-tsl-0.3.0-alpha.3.tgz
 ```
 
 The library declares Node `>=20.19.0`. Rendered consumers supply Three r185;

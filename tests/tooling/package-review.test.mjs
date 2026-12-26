@@ -51,14 +51,26 @@ test('package rejects file-table entries that hide underneath generated exclusio
   await rejected({ manifest: (value) => { value.files.push({ path: 'dist/hidden.js', bytes: 0, sha256: digest('') }); }, error: /invalid, excluded, duplicate, or unordered/ });
 });
 
-test('package ignores only declared generated roots and root Git when checking ordinary source', async () => {
+test('package never treats checkout-local paths as reviewed package inputs', async () => {
+  for (const name of ['.tools/local.txt', '.agents/guide.md', 'AGENTS.md', 'summary_bank.json', '.TOOLS/config']) {
+    await rejected({
+      manifest: (value) => { value.files.push({ path: name, bytes: 0, sha256: digest('') }); },
+      error: /invalid, excluded, duplicate, or unordered/
+    });
+  }
+});
+
+test('package ignores checkout metadata and declared generated roots only at the source root', async () => {
   await rejected({ afterSeal: async (directory) => {
-    for (const name of ['.git', '.artifacts', 'dist', 'node_modules']) {
+    for (const name of ['.git', '.tools', '.agents', '.artifacts', 'dist', 'node_modules']) {
       await mkdir(path.join(directory, name));
       await writeFile(path.join(directory, name, 'fixture.txt'), 'Unshipped local fixture.\n');
     }
-    await rm(path.join(directory, 'source/Main.ts'));
-  }, error: /missing a reviewed file/, existingArtifacts: true });
+    await writeFile(path.join(directory, 'AGENTS.md'), 'Local guide');
+    await writeFile(path.join(directory, 'summary_bank.json'), '{}');
+    await mkdir(path.join(directory, 'source/.tools'));
+    await writeFile(path.join(directory, 'source/.tools/extra.ts'), 'export {};');
+  }, error: /unreviewed file: source\/\.tools\/extra\.ts/, existingArtifacts: true });
 });
 
 async function rejected({ manifest: mutate = () => {}, afterSeal = async () => {}, error, existingArtifacts = false }) {

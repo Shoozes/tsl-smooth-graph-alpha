@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#090b0f" />
+    <meta
+      name="description"
+      content="Eight interactive short films made with ForceGraph TSL. Move the camera, redirect a train or fly through 50,000 nodes."
+    />
+    <title>ForceGraph TSL · Motion studies</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./films.css" />
+    <script type="importmap">
+      { "imports": { "three": "../../vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main>
+      <canvas
+        id="screen"
+        tabindex="0"
+        aria-label="Interactive scene. Use arrow keys to orbit, plus or minus to zoom and Home to reset."
+      ></canvas>
+      <div id="labels" aria-hidden="true"></div>
+      <div class="shade"></div>
+      <header>
+        <a class="wordmark" href="../index.html" title="Original showcase"
+          ><svg width="36" height="34" viewBox="0 0 36 34" aria-hidden="true">
+            <path d="M4 28 18 5h13L17 28zM11 16h14" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="17" cy="28" r="3" />
+            <circle cx="25" cy="16" r="3" /></svg
+          >ForceGraph <em>TSL</em></a
+        >
+        <nav>
+          <a class="desktop" href="../../react/index.html">React guide</a
+          ><a class="desktop" href="../index.html#examples">Examples</a>
+          <button id="menu" aria-haspopup="dialog">
+            <svg width="17" height="16" viewBox="0 0 17 16" aria-hidden="true">
+              <path stroke="currentColor" stroke-width="2" d="M0 2H17M0 8H17M0 14H17" /></svg
+            >Films
+          </button>
+        </nav>
+      </header>
+      <div id="notice" role="status">Preparing the scene…</div>
+      <section id="caption">
+        <div class="eyebrow"><span id="number"></span><i></i><span id="topic"></span></div>
+        <h1></h1>
+        <div id="story"></div>
+      </section>
+      <div id="actionBar">
+        <button id="action"></button
+        ><button id="reset" title="Reset view and replay" aria-label="Reset view and replay">↺</button>
+      </div>
+      <footer>
+        <div class="transport">
+          <button id="prev" aria-label="Previous film">‹</button><button id="play" aria-label="Pause">Ⅱ</button
+          ><button id="next" aria-label="Next film">›</button>
+        </div>
+        <span id="time">00:00</span
+        ><input aria-label="Film time" type="range" id="seek" min="0" max="12" step=".001" value="0" />
+        <a id="source" href="./viewer.js">Source ↗</a>
+        <details>
+          <summary aria-label="Performance and controls">Info</summary>
+          <aside>
+            <output id="stats">WebGL2 · Paused</output
+            ><label id="keyboard"
+              >Select a target
+              <select id="target"></select></label
+            ><button id="apply">Activate selection</button>
+            <p>Drag to orbit. Scroll or pinch to zoom. Space pauses. Home resets the camera.</p>
+            <a href="../../react/index.html">React guide</a> · <a href="../index.html">Examples</a> ·
+            <a href="../../corpus/index.html">Atlas</a><br /><a
+              href="../examples/search-scan/index.html?backend=canvas2d"
+              >Search scan</a
+            >
+          </aside>
+        </details>
+      </footer>
+    </main>
+    <dialog aria-label="Choose a film">
+      <div class="top"><strong>Motion studies</strong><button id="close">Close ×</button></div>
+      <div id="chapters"></div>
+      <div class="more">
+        <a href="../index.html">All original examples</a><a href="../../react/index.html">React guide</a
+        ><a href="../../corpus/index.html">Corpus Atlas</a>
+      </div>
+    </dialog>
+    <script type="module" src="./viewer.js"></script>
+  </body>
+</html>

@@ -64,7 +64,9 @@ or under a project prefix without a rebuild or hardcoded hostname.
 
 | Route after the site prefix | Content |
 | --- | --- |
-| `index.html` | Redirect and links to the showcase |
+| `index.html` | Redirect to the film viewer and links to the original showcase |
+| `showcase/films/index.html` | Interactive film viewer with a scene selector and static previews |
+| `react/index.html` | Bundled React migration example and accompanying licenses |
 | `showcase/index.html` | Gallery and main GPU graph |
 | `showcase/examples/search-scan/index.html` | Search scan with GPU and explicit Canvas2D fallback |
 | `corpus/index.html` | Synthetic Corpus Atlas |

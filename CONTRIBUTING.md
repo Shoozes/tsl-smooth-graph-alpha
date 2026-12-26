@@ -7,7 +7,7 @@ pnpm install --frozen-lockfile --ignore-scripts
 pnpm run check
 ```
 
-The source is ESM TypeScript. Keep the eight package entry points, seeded
+The source is ESM TypeScript. Keep the ten package entry points, seeded
 layout behavior, input-copying contract, snapshot migration, and owned/borrowed
 resource boundaries stable. Inject Three/TSL through the application platform;
 do not introduce a second Three runtime into core, data, or layout.

@@ -1,9 +1,17 @@
 # ForceGraph TSL
 
+[Watch the eight interactive films](examples/showcase/films/index.html) · [React migration](docs/MIGRATION.md) · [Measured performance](docs/BENCHMARKS.md) · [Launch materials](docs/LAUNCH.md)
+
+![Night Shift, with two express tracks arching over the closed Central bridge](examples/showcase/films/stills/poster.webp)
+
+Run `pnpm run showcase` after the locked install below and open the **ForceGraph films** URL. The interactive examples require HTTP. Pick a crossing, drag the view, or pause and move the timeline. Use Films to change scenes and Info for keyboard selection, performance and links to the original demos.
+
 Deterministic graph layout and batched Three.js rendering for applications that
 own their scene. The package is `@ours/forcegraph-tsl`; this source snapshot is
 an MIT-licensed alpha.
 
+- Use optional React components with immutable data and familiar graph events.
+- Render curves, parallel paths, loops, arrows and one-shot particles with the stage layer.
 - Run graph state, patches, snapshots, and seeded 2D/3D layout in Node without a DOM or Three dependency.
 - Inject the application's exact Three.js and TSL modules for a managed canvas or an existing scene.
 - Render shared node/link layers, with selection, dragging, metallic surfaces, and directional flow.
@@ -144,11 +152,11 @@ publication remains a separate release action.
 Verify the actual archive from an isolated consumer:
 
 ```sh
-pnpm run verify:package -- ../forcegraph-package/ours-forcegraph-tsl-0.3.0-alpha.1.tgz
+pnpm run verify:package -- ../forcegraph-package/ours-forcegraph-tsl-0.3.0-alpha.3.tgz
 ```
 
-See [package exports and publication](docs/PACKAGE_EXPORTS.md) for the eight
-stable entry points, consumer checks, and the remaining registry setup.
+See [package exports and publication](docs/PACKAGE_EXPORTS.md) for the ten
+entry points, consumer checks, and the remaining registry setup.
 
 The checks cover public API/ownership behavior and bounded Node example/server
 tests. GPU and visual behavior require a real browser; see

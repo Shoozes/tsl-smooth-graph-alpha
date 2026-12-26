@@ -104,7 +104,7 @@ test('showcase gallery exposes every standalone example through shared executabl
 test('showcase server exposes only explicit product directories under its prefix', () => {
   const routes = buildShowcaseRoutes({ basePath: '/demo' });
   assert.deepEqual(routes.map(({ prefix }) => prefix), [
-    '/demo/theme', '/demo/showcase', '/demo/corpus', '/demo/dist', '/demo/vendor', '/demo/addons'
+    '/demo/react', '/demo/theme', '/demo/showcase', '/demo/corpus', '/demo/dist', '/demo/vendor', '/demo/addons'
   ]);
   assert.throws(() => buildShowcaseRoutes({ basePath: '../escape' }), /without traversal/);
 });

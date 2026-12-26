@@ -410,13 +410,14 @@ export class DeterministicForceLayout {
     this.forces.fill(0);
     this.applyLinkForces(nodeCount);
     this.octree.build(this.positions, nodeCount, this.configuration.dimensions);
+    const charge = {
+      theta: this.configuration.chargeTheta,
+      strength: this.configuration.chargeStrength * this.alpha,
+      softening: 0.5,
+      dimensions: this.configuration.dimensions
+    };
     for (let node = 0; node < nodeCount; node += 1) {
-      this.octree.apply(node, this.forces, {
-        theta: this.configuration.chargeTheta,
-        strength: this.configuration.chargeStrength * this.alpha,
-        softening: 0.5,
-        dimensions: this.configuration.dimensions
-      });
+      this.octree.apply(node, this.forces, charge);
     }
     this.applyCenterForce(nodeCount);
     if (!hasFiniteValues(this.forces)) {

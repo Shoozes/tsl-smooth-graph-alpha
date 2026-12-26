@@ -5,6 +5,7 @@ import { GraphError } from '../../source/core/errors.js';
 import { RESOURCE_LIMITS } from '../../source/core/resourceLimits.js';
 import type { WorkerLike } from '../../source/core/types.js';
 import { WorkerLayoutBridge } from '../../source/layout/LayoutBridge.js';
+import { createSolver } from '../../source/react/solver.js';
 
 class FakeWorker implements WorkerLike {
   readonly commands: unknown[] = [];
@@ -58,6 +59,52 @@ function layoutInput() {
     links: new Uint32Array()
   };
 }
+
+test('React holds one in-flight Worker result across pause and buffer reclamation', async () => {
+  const worker = new FakeWorker();
+  const clock = { paused: true };
+  let draws = 0, stops = 0;
+  const errors: Error[] = [];
+  const solver = createSolver(
+    { nodes: [{ id: 1, initialPosition: { x: 0, y: 0, z: 0 } }], links: [] },
+    3, () => worker, () => draws++, (e) => errors.push(e), () => stops++, clock
+  );
+  try {
+    await solver.step(1);
+    assert.equal(worker.commands.length, 0);
+    clock.paused = false;
+    const request = solver.step(1);
+    const last = () => worker.commands.at(-1) as { type: string; requestId: number; revision: number };
+    const init = last();
+    assert.equal(init.type, 'initialize');
+    worker.emitMessage({
+      type: 'ack', operation: 'initialize', revision: init.revision, requestId: init.requestId,
+      state: 'ready', alpha: 1, running: false
+    });
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    const step = last();
+    assert.equal(step.type, 'step');
+    clock.paused = true;
+    const frame = snapshot();
+    worker.emitMessage({
+      type: 'snapshot', snapshot: frame, revision: step.revision, requestId: step.requestId,
+      steps: 1, lastStepMs: 1, poolId: 3
+    });
+    frame.positions.fill(999);
+    await request;
+    assert.deepEqual([draws, stops, solver.positions[0]?.x], [0, 0, 0]);
+    const count = worker.commands.length;
+    clock.paused = false;
+    await solver.step(1);
+    await solver.step(1);
+    assert.deepEqual(solver.positions[0], { x: 1, y: 2, z: 3 });
+    assert.deepEqual([draws, stops, worker.commands.length], [1, 1, count]);
+    assert.deepEqual(errors, []);
+  } finally {
+    solver.dispose();
+  }
+  assert.equal(worker.terminated, true);
+});
 
 test('WorkerLayoutBridge waits for the matching step snapshot and uses restart semantics', async () => {
   const worker = new FakeWorker();
