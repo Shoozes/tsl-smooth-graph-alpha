@@ -78,9 +78,9 @@ def check_stations(page):
     page.set_viewport_size({'width': 1366, 'height': 768})
 
 
-def check_visible_graph(page, style=None):
+def check_visible_graph(page, style=None, selector='canvas'):
     # WebKit may draw to the GL buffer without presenting it. Read the composited screenshot.
-    png = page.locator('canvas').screenshot(scale='css', animations='disabled', style=style)
+    png = page.locator(selector).screenshot(scale='css', animations='disabled', style=style)
     lit = page.evaluate("""async png => {
         const image = new Image()
         image.src = 'data:image/png;base64,' + png

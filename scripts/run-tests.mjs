@@ -8,6 +8,8 @@ const exampleTests = [
   'camera-timing.test.mjs',
   'flowcharts.test.mjs',
   'silicon.test.mjs',
+  'vault-import.test.mjs',
+  'vault-views.test.mjs',
   'corpus-framing.test.mjs',
   'corpus-navigation.test.mjs',
   'dynamic-routes.test.mjs',

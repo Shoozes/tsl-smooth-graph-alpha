@@ -273,6 +273,8 @@ async function start() {
     if (space?.probe) leaveChip();
     const key = location.hash.slice(1);
     scenario = Object.hasOwn(scenarios, key) ? scenarios[key] : scenarios.launch;
+    const vault = $('#vault');
+    if (vault) vault.href = '../../vault/index.html?view=' + (Object.hasOwn(scenarios, key) ? key : 'launch');
     $('.stage').classList.toggle('board', scenario === scenarios.board);
     const initial = scenario.build(scenario.initial);
     $('#title').textContent = scenario.title;

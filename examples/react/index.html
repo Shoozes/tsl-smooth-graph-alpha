@@ -103,8 +103,11 @@
         output { padding: 10px 12px; }
       }
       @media (max-height: 500px) and (orientation: landscape) {
-        header nav, h1, p { display: none; }
+        h1, p { display: none; }
         header { min-height: 46px; padding-top: 0; }
+        header nav { display: flex; gap: 10px; font-size: 13px; }
+        .brand { font-size: 17px; gap: 5px; }
+        .brand svg { width: 26px; }
         #app section > nav { display: flex; flex-wrap: wrap; justify-content: center; padding-inline: 2px; }
       }
       @media (forced-colors: active) {
@@ -125,6 +128,7 @@
       <nav aria-label="Explore">
         <a href="../showcase/films/index.html">Films</a>
         <a href="../showcase/index.html#examples">Examples</a>
+        <a data-vault href="../showcase/vault/index.html?view=react">Vault</a>
         <a aria-current="page" href="./index.html">React guide</a>
         <a href="https://github.com/Shoozes/tsl-smooth-graph-alpha">GitHub ↗</a>
       </nav>

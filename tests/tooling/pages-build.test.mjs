@@ -81,7 +81,7 @@ test('every demo resolves its local import graph, CSS, source maps and Worker un
   const { manifest } = await built;
   const files = new Set(manifest.files.map(file => file.path));
   const base = new URL('https://example.invalid/tsl-smooth-graph-alpha/');
-  const pagePaths = ['showcase/films/index.html', 'showcase/index.html', 'corpus/index.html', ...showcaseExamples.map(({ slug }) => `showcase/examples/${slug}/index.html`)];
+  const pagePaths = ['showcase/films/index.html', 'showcase/index.html', 'corpus/index.html', 'showcase/vault/index.html', ...showcaseExamples.map(({ slug }) => `showcase/examples/${slug}/index.html`)];
   const parsed = new Map();
   function resolve(reference, from) {
     assert.doesNotMatch(reference, /^(?:[a-z][a-z\d+.-]*:|\/)/i, `External/root-relative runtime URL: ${reference}`);

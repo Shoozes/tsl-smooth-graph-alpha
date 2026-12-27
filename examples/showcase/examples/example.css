@@ -65,6 +65,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
   gap: 4px;
 }
 .rail-home { padding-inline: 0 1.6vw; margin-right: 1.2vw; border-right: 1px solid var(--line); }
+.example-rail .vault-link { color: var(--accent); padding-inline: 7px 14px; }
 .rail-home .icon { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 1.6; }
 .rail-links {
   flex: 1;

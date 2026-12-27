@@ -428,6 +428,7 @@ async function loadScene() {
   set($('#story'), '');
   set($('#action'), film.action);
   $('#source').href = './' + film.slug + '.js';
+  $('#vault').href = '../vault/index.html?view=' + film.slug;
   for (const group of [reel, $('#chapters')]) {
     group.querySelector('[aria-current]')?.removeAttribute('aria-current');
     group.children[index].setAttribute('aria-current', 'page');

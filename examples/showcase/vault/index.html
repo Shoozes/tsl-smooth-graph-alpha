@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c0d12">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Vault · ForceGraph TSL</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./vault.css">
+  <script type="importmap">{"imports":{"three":"../../vendor/three.module.js","three/webgpu":"../../vendor/three.webgpu.js","three/tsl":"../../vendor/three.tsl.js"}}</script>
+</head>
+<body>
+  <header>
+    <a id="back" href="../index.html"><span aria-hidden="true">‹</span> Original demo</a>
+    <strong>Vault</strong>
+    <select id="view" aria-label="Vault view"></select>
+    <button id="replace" hidden>Open another</button>
+    <button id="clear" hidden>Clear</button>
+  </header>
+  <main id="workspace" hidden>
+    <section id="stage" aria-label="Interactive vault graph">
+      <canvas id="gpu" aria-hidden="true"></canvas>
+      <canvas id="plot" tabindex="0" aria-label="Select a node or drag to orbit. Use plus and minus to zoom, and Home to fit."></canvas>
+      <output id="backend"></output>
+      <div class="camera">
+        <button id="minus" aria-label="Zoom out">−</button>
+        <button id="fit">Fit</button>
+        <button id="plus" aria-label="Zoom in">+</button>
+        <button id="dimension" title="Switch between 2D and 3D">2D</button>
+      </div>
+    </section>
+    <aside>
+      <div class="meta">
+        <h1 id="name"></h1>
+        <p id="counts"></p>
+        <nav hidden id="topics" aria-label="Three.js starting points">
+          <button data-topic="api/Mesh.md">Mesh</button>
+          <button data-topic="tsl/introduction/architecture.md">TSL</button>
+          <button data-topic="api/WebGPURenderer.md">WebGPU</button>
+        </nav>
+        <details id="warnings" hidden><summary></summary><ul></ul></details>
+      </div>
+      <div class="search">
+        <input id="query" type="search" aria-label="Search vault" placeholder="Search nodes, paths and tags" autocomplete="off" spellcheck="false" maxlength="200">
+        <div id="results" hidden></div>
+      </div>
+      <div class="selection">
+        <span id="kind"></span>
+        <h2 id="label"></h2>
+        <p id="location"></p>
+        <a id="source" target="_blank" rel="noopener noreferrer" hidden>View on GitHub ↗</a>
+      </div>
+      <div class="row">
+        <button id="action"></button>
+        <button id="focus">Focus</button>
+        <button id="reset">Reset</button>
+      </div>
+      <output id="hint" aria-live="polite"></output>
+      <h3 id="relations"></h3>
+      <div id="edges"></div>
+    </aside>
+  </main>
+  <section id="start" aria-label="Choose a vault">
+    <div class="import">
+      <small id="scene"></small>
+      <h1>Explore a vault</h1>
+      <p>Open local files and switch demos without importing again. Your graph stays in this tab until you clear it or leave.</p>
+      <div id="choices">
+        <button id="three" type="button">
+          <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M3 6 33 3 23 33ZM3 6 20 16 33 3M20 16 23 33M3 6 13 20 28 18 18 4 13 20"/>
+          </svg>
+          <span>Explore Three.js<small>921 API, TSL and manual pages</small></span><span aria-hidden="true">→</span>
+        </button>
+        <button data-open="folder"><span class="symbol">▱</span><span>Open folder<small>Folder tree, Obsidian links and tags</small></span><span>↗</span></button>
+        <button data-open="markdown"><span class="symbol">#</span><span>Choose notes<small>One or more Markdown files</small></span><span>↗</span></button>
+        <button data-open="json"><span class="symbol">{ }</span><span>Load graph JSON<small>Nodes and links or a Corpus Atlas manifest</small></span><span>↗</span></button>
+      </div>
+      <input id="folder" hidden type="file" webkitdirectory multiple>
+      <input id="markdown" hidden type="file" multiple accept=".md,.markdown,text/markdown">
+      <input id="json" hidden type="file" accept=".json,application/json">
+      <output id="status" role="status"></output>
+      <button id="cancel" hidden>Cancel</button>
+      <details><summary>What gets read?</summary>
+        <p>The browser reads file metadata and Markdown text to find links and tags. JSON is parsed locally. No uploads or saved copies. Only choose files you want to include.</p>
+        <p>Up to 20,000 nodes and 60,000 links. Allow 1 MiB per note and 32 MiB total Markdown or JSON. Use notes or JSON if your device cannot choose a folder.</p>
+      </details>
+    </div>
+  </section>
+  <script type="module" src="./vault.js"></script>
+</body>
+</html>

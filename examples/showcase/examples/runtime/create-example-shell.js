@@ -4,6 +4,7 @@ export function exampleRail(kind, examples) {
     <a class="rail-home" href="${base}index.html#examples" aria-label="All examples" title="All examples">
       <svg class="icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg><span>Examples</span>
     </a>
+    <a data-vault class="rail-home vault-link" href="${base}vault/index.html?view=${kind}">Vault</a>
     <nav class="rail-links" aria-label="Choose an example">${examples.map(({ slug, index, label }) => `
         <a href="${base}examples/${slug}/index.html" ${slug === kind ? 'aria-current="page"' : ''}>
           <span class="rail-index">${index}</span><span>${label}</span>

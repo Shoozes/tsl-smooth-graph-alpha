@@ -17,7 +17,7 @@ an MIT-licensed alpha.
 - Render shared node/link layers, with selection, dragging, metallic surfaces, and directional flow.
 - Keep camera controls, labels, post-processing, storage, and application policy with the host.
 
-[Explore the showcase](examples/showcase/) · [Corpus Atlas](examples/corpus/) · [API and ownership](docs/API.md)
+[Explore the showcase](examples/showcase/) · [Open a vault](#explore-your-own-vault) · [Corpus Atlas](examples/corpus/) · [API and ownership](docs/API.md)
 
 ![ForceGraph TSL showcase with the synthetic community fixture](examples/showcase/media/showcase-overview.png)
 
@@ -132,6 +132,43 @@ contact-sheet, timestamp, reconstruction, and verification lessons behind it.
 [Corpus Atlas](examples/corpus/) explores a checked-in synthetic metadata
 manifest through search, focus, and camera replay. Both examples retain the
 Vector Relay presentation.
+
+## Explore your own vault
+
+**[Try the Three.js documentation vault](https://shoozes.github.io/tsl-smooth-graph-alpha/showcase/vault/index.html?example=three)** without choosing files. Start at Mesh, follow its links to Object3D and WebGPURenderer, or jump to the TSL guide. **View on GitHub** opens the original page at the pinned revision. Switch views to keep exploring the same graph.
+
+Run `pnpm run showcase` and open the **Vault** URL, or choose **Vault** in
+any demo. Pick a folder, select Markdown notes, or load graph JSON. Use the
+view menu to explore the same import across all 26 presets. Search for a file
+or tag, select a connection to follow it, and choose **Focus** to zoom in.
+**Original demo** returns to the scripted scene and releases the import.
+For example, Motherboard draws your records as chips and traces their links.
+The gate simulator stays in the original demo.
+
+- **Folders** show the directory tree and file metadata. Only Markdown file
+  bodies are read. Dot-prefixed paths and common private filenames are skipped.
+- **Markdown** resolves Obsidian wikilinks, aliases in links, local Markdown
+  links, inline tags and frontmatter tags. Choose a folder to keep relative
+  paths. Missing and ambiguous targets appear in the import notices.
+- **Graph JSON** accepts string or integer node IDs and matching link endpoints.
+  A [Corpus Atlas manifest](examples/corpus/sample-manifest.json) also works.
+
+```json
+{
+  "name": "Reading list",
+  "nodes": [{"id": 1, "name": "Notes", "group": "Writing"}, {"id": 2, "name": "Sources"}],
+  "links": [{"source": 1, "target": 2, "kind": "cites"}]
+}
+```
+
+The [Vault viewer](examples/showcase/vault/) processes files in the browser.
+It does not upload or save them. **Clear**, refresh or leave to discard the
+graph. Choose only the files you want to explore. The limits are 20,000
+selected files, 20,000 nodes including folders and tags, 60,000 links, 1 MiB
+per note and 32 MiB of Markdown or JSON in total. On devices without a folder
+picker, use **Choose notes** or **Load graph JSON**.
+
+## Static showcase
 
 `pnpm run build:pages` produces a self-contained static demo artifact using
 the installed Three version. [Deployment](docs/DEPLOYMENT.md) covers local

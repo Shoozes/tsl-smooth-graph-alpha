@@ -69,6 +69,8 @@ image. To share a different deployment, update `site` in the
 | `showcase/films/index.html` | Interactive film viewer with a scene selector and static previews |
 | `react/index.html` | Bundled React migration example and accompanying licenses |
 | `showcase/index.html` | Gallery and main GPU graph |
+| `showcase/vault/index.html?example=three` | Three.js documentation graph. Add `&view=board` for the motherboard or `&view=expandable` to explore one hop at a time. |
+| `showcase/vault/index.html?view=board` | Local [Vault viewer](../README.md#explore-your-own-vault) with the motherboard preset. The URL selects a view. Each visitor opens their own files. Add `&backend=canvas2d` for 2D or `&backend=webgl2` to request WebGL2. |
 | `showcase/examples/flowcharts/index.html` | 3D and SVG flowcharts with direct links via `#launch`, `#color`, `#grid` and `#board`. Use `?view=2d#board` to open the SVG motherboard without loading Three.js. |
 | `showcase/examples/flowcharts/index.html?chip=cpu&gate=1#board` | Start inside the simulated CPU at its first XOR gate. Omit `gate` to see the whole die. Chip IDs are `ram`, `nvme`, `cpu`, `gpu`, `igpu`, `mux`, `panel` and `hdmi`. Gate numbers run from 1 to 4096. SVG fallback opens the board. |
 | `showcase/examples/search-scan/index.html` | Search scan with GPU and explicit Canvas2D fallback |
@@ -89,6 +91,12 @@ FORCEGRAPH_BASE_PATH=/tsl-smooth-graph-alpha node scripts/showcase-server.mjs
 This environment-variable syntax is for POSIX shells. In PowerShell, set
 `$env:FORCEGRAPH_BASE_PATH = '/tsl-smooth-graph-alpha'`, then run the same Node
 command. The server prints the full URLs.
+
+## Three.js example vault
+
+The viewer loads a [compact index](../examples/showcase/vault/three-index.js) when someone selects **Explore Three.js** or visits the example URL. It covers 829 API pages, 82 TSL sections and 10 manual chapters from [Three.js at the pinned revision](https://github.com/mrdoob/three.js/tree/1a1c86699f9c38d4bef1cf51652e5f0e0680d745) under the [Three.js MIT license](licenses/three-MIT.txt). The graph adds 58 grouping nodes. It distinguishes hierarchy, inheritance and links between included pages. The original pages open on GitHub only when a visitor follows a source link.
+
+For maintainers with the reviewed Three.js documentation pack from RAG Method Alpha, run `node scripts/build-three-vault.mjs <path-to-threejs-docs.pack.json> --check` to verify the index. Omit `--check` to regenerate it. The generator verifies the pack and document digests before extracting metadata. The static build uses the checked-in index and requires no external vault, document bodies or network access.
 
 ## Rendering and release boundary
 

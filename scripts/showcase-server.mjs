@@ -25,6 +25,7 @@ async function main() {
   const server = await createStaticFixtureServer(buildShowcaseRoutes({ basePath }));
   console.log(`ForceGraph films: ${server.url}${basePath}/showcase/films/index.html`);
   console.log(`ForceGraph showcase: ${server.url}${basePath}/showcase/index.html`);
+  console.log(`Vault: ${server.url}${basePath}/showcase/vault/index.html`);
   console.log(`Corpus Atlas: ${server.url}${basePath}/corpus/index.html`);
   console.log('Press Ctrl+C to stop the local showcase server.');
   await new Promise((resolve) => {
