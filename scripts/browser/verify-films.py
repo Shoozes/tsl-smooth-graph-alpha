@@ -78,9 +78,9 @@ def check_stations(page):
     page.set_viewport_size({'width': 1366, 'height': 768})
 
 
-def check_visible_graph(page):
+def check_visible_graph(page, style=None):
     # WebKit may draw to the GL buffer without presenting it. Read the composited screenshot.
-    png = page.locator('canvas').screenshot(scale='css', animations='disabled')
+    png = page.locator('canvas').screenshot(scale='css', animations='disabled', style=style)
     lit = page.evaluate("""async png => {
         const image = new Image()
         image.src = 'data:image/png;base64,' + png
@@ -324,6 +324,8 @@ def check_film_navigation(page, links):
         assert page.locator('#play').get_attribute('aria-label') == 'Play'
         assert canvas.evaluate("c => c === document.querySelector('#screen')")
     try:
+        # Home only fires an input event once playback has left zero.
+        page.wait_for_function("Number(document.querySelector('#seek').value) > 0")
         page.locator('#seek').press('Home')
         reel.nth(1).click()
         ready(1)
@@ -345,6 +347,134 @@ def check_film_navigation(page, links):
         assert page.locator('#focus').evaluate('el => document.activeElement === el && el.ariaPressed === "false"')
     finally:
         canvas.dispose()
+
+
+def check_flowcharts(page, base, touch=False, backend='auto'):
+    def press(selector):
+        button = page.locator(selector)
+        button.tap() if touch else button.click()
+
+    def diagram(count, spatial=True, size=1000):
+        selector = '#labels .beacon span' if spatial else '#chart .plate'
+        page.wait_for_function("""([selector, count]) => {
+            const nodes = [...document.querySelectorAll(selector)]
+            return nodes.length === count && document.documentElement.scrollWidth <= innerWidth &&
+                nodes.every(el => {
+                    const r = el.getBoundingClientRect()
+                    return r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= innerWidth + 1
+                })
+        }""", arg=[selector, count])
+        if spatial:
+            data = page.locator('#space').evaluate('el => ({...el.dataset})')
+            assert int(data['nodes']) == size and int(data['links']) > size
+            assert data['path'] == 'tsl' and data['draws'] == '2', data
+            check_visible_graph(page, '#labels { visibility: hidden !important }')
+
+    url = base+'showcase/examples/flowcharts/index.html'
+    page.goto(url+'?backend='+backend)
+    diagram(9)
+    play = page.locator('#play')
+    if not touch:
+        page.wait_for_function("parseInt(document.querySelector('#fps').textContent) > 0")
+        press('#play')
+    assert play.get_attribute('aria-label') == 'Play'
+    assert page.inner_text('#fps') == 'Paused'
+    press('[data-node=gate]')
+    assert page.inner_text('#result') == 'Launch on hold'
+    assert page.locator('[data-node=orbit].off').count() == 1
+    press('#step')
+    assert 'standby' in page.inner_text('#caption')
+    page.locator('[data-node=gate]').press('Enter')
+    assert page.locator('[data-node=gate][aria-pressed=true]').evaluate('node => document.activeElement === node')
+    press('nav a[href="#color"]')
+    diagram(6)
+    press('[data-node=green]')
+    assert page.inner_text('#result') == '#FFFFFF'
+    press('nav a[href="#grid"]')
+    diagram(7)
+    press('[data-node=mains]')
+    assert page.inner_text('#result') == 'Hospital only'
+    press('[data-node=battery]')
+    assert page.inner_text('#result') == 'Blackout'
+    press('#flat')
+    diagram(7, False)
+    assert not page.locator('.wire:not(.off)').count()
+    press('#reset')
+    assert page.inner_text('#result') == 'City online'
+    press('nav a[href="#board"]')
+    diagram(8, False)
+    press('[data-node=igpu]')
+    assert page.inner_text('#result') == 'iGPU active'
+    before = page.inner_text('#count')
+    press('#spatial')
+    diagram(8)
+    assert page.inner_text('#result') == 'iGPU active' and page.inner_text('#count') == before
+    press('#scale')
+    diagram(8, size=10000)
+    if not touch:
+        chip = page.locator('[data-node=gpu]')
+        start = chip.bounding_box()
+        area = page.locator('#field').bounding_box()
+        x, y = area['x']+40, area['y']+35
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x+160, y+62, steps=5)
+        page.mouse.up()
+        page.wait_for_function("""x => Math.abs(document.querySelector('[data-node=gpu]').getBoundingClientRect().x-x)>3""", arg=start['x'])
+        press('#home')
+        page.wait_for_function("""x => Math.abs(document.querySelector('[data-node=gpu]').getBoundingClientRect().x-x)<1""", arg=start['x'])
+    press('[data-node=gpu]')
+    assert page.inner_text('#result') == 'GPU active'
+    press('#scale')
+    page.go_back()
+    diagram(7)
+    assert page.locator('nav [aria-current]').inner_text() == 'Power grid'
+    assert play.get_attribute('aria-label') == 'Play'
+    page.goto(url+'?view=2d&backend='+backend+'#board')
+    diagram(8, False)
+    assert page.evaluate("""!performance.getEntriesByType('resource').some(e =>
+        e.name.includes('three.webgpu.js') || e.name.endsWith('/space.js'))""")
+    if not touch:
+        page.wait_for_function("parseFloat(document.querySelector('#chart').style.getPropertyValue('--offset')) < 0")
+    press('[data-node=igpu]')
+    press('#zoom-out')
+    diagram(4, False)
+    assert page.locator('[data-node=ram]').get_attribute('aria-label') == 'Expand Inputs, 3 nodes'
+    press('[data-node=ram]')
+    diagram(8, False)
+    press('#zoom-in')
+    diagram(12, False)
+    assert page.locator('[data-node=detail-cpu-gpu].off').count() == 1
+    assert page.inner_text('#result') == 'iGPU active'
+    press('#spatial')
+    diagram(12)
+    assert page.inner_text('#result') == 'iGPU active'
+    if touch:
+        press('#zoom-out')
+        press('#zoom-out')
+    else:
+        page.locator('#space').hover(force=True)
+        page.mouse.wheel(0, 120)
+        page.wait_for_selector('.stage[data-level=flow]')
+        page.mouse.wheel(0, 120)
+    diagram(4)
+    press('#zoom-reset')
+    diagram(8)
+    for slug, grouped, normal, detailed in [('launch', 3, 9, 14), ('color', 5, 6, 10), ('grid', 4, 7, 12)]:
+        press('nav a[href="#'+slug+'"]')
+        page.wait_for_selector('nav [aria-current][href="#'+slug+'"]')
+        press('#zoom-out')
+        diagram(grouped)
+        press('#flat')
+        diagram(grouped, False)
+        press('#zoom-in')
+        diagram(normal, False)
+        press('#zoom-in')
+        diagram(detailed, False)
+        press('#spatial')
+        diagram(detailed)
+        press('#zoom-reset')
+        diagram(normal)
 
 
 def inspect(browser, base):
@@ -422,6 +552,9 @@ def inspect(browser, base):
                 check_inspector_resize(page)
         reports.append(path)
         print('Original',path,flush=True)
+    check_flowcharts(page, base)
+    reports.append('flowcharts')
+    print('3D and SVG launch, color, grid and motherboard flowcharts passed', flush=True)
     page.goto(base+'showcase/examples/search-scan/index.html?backend=canvas2d')
     page.wait_for_function('!!window.__searchScan')
     page.close()
@@ -431,6 +564,7 @@ def inspect(browser, base):
     phone.on('pageerror', lambda error: errors.append(str(error)[:300]))
     check_landscape_controls(phone, base)
     check_mobile_gallery(phone, base)
+    check_flowcharts(phone, base, touch=True)
     phone.goto(links[0])
     phone.wait_for_function("document.querySelector('#story').textContent")
     phone.locator('#action').tap()
@@ -451,6 +585,10 @@ def inspect(browser, base):
     assert fallback.locator('#action').is_disabled()
     fallback.locator('#notice a').click()
     fallback.wait_for_function('!!window.__searchScan')
+    fallback.goto(base+'showcase/examples/flowcharts/index.html?backend=webgl2#board')
+    fallback.locator('#chart [data-node=igpu]').click()
+    assert fallback.inner_text('#result') == 'iGPU active'
+    assert '3D unavailable' in fallback.inner_text('#hint')
     fallback.close()
     print(json.dumps(dict(browser=browser.version,passed=len(reports),fallback=True,touchEmulation=True,errors=errors)))
 

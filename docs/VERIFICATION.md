@@ -31,6 +31,8 @@ Three's internal clock, which can continue requesting frames while visible.
 With Python Playwright and Chromium installed, run `pnpm run build:pages` followed by `python scripts/browser/verify-films.py`. This optional browser check serves the export under a path prefix and exercises all films, the React example, original routes and a simulated unavailable WebGL context.
 
 - The film checks cover rapid scene changes, browser history, focus mode, paused playback, Escape from the target picker and controls at 480 × 320.
+- Flowchart checks cover launch outcomes, RGB mixing, power loss and motherboard routing. They inspect composited graph pixels with HTML labels hidden, verify two TSL graph draws at both loads, orbit and reset the camera, and switch between SVG and 3D with the same selected GPU and playback step. The direct SVG route must skip the 3D runtime.
+- The zoom checks count grouped, standard and detailed nodes across all four diagrams in both renderers. The motherboard must retain the chosen graphics route as the user zooms, and the unavailable WebGL test must still allow SVG routing.
 - Data Flow and Bloom resize from desktop to portrait. The active example must stay visible and the inspector must release focus to its toggle when it loses its side column. A panel opened on a phone stays open as the available height changes.
 - The station test checks the live JSX sample, inspects particle draws after a pause longer than a train journey, changes drag permissions during pointer capture and picks both edge stations after a narrow resize.
 

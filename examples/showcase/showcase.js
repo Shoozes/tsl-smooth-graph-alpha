@@ -32,6 +32,10 @@ function drawExample(preview, { slug, dataset }) {
   const ctx = preview.getContext('2d');
   if (!ctx) return;
   ctx.translate(preview.width / 2, preview.height / 2);
+  if (slug === 'flowcharts') {
+    drawFlowchartPreview(ctx);
+    return;
+  }
   if (slug === 'materials') {
     for (const [x, color] of [[-130, '#72dfb8'], [0, '#a686fe'], [130, '#ff9462']]) {
       const surface = ctx.createRadialGradient(x - 18, -25, 1, x, 0, 55);
@@ -95,6 +99,84 @@ function drawExample(preview, { slug, dataset }) {
     ctx.arc(...projected.get('core'), 19, 0, Math.PI * 2);
     ctx.stroke();
   }
+}
+
+function drawFlowchartPreview(ctx) {
+  const orange = '#ff9257';
+  const violet = '#b39aff';
+  const teal = '#60dbc9';
+  ctx.save();
+  ctx.fillStyle = '#8796ad30';
+  for (let x = -280; x <= 280; x += 20) {
+    for (let y = -120; y <= 120; y += 20) {
+      ctx.beginPath();
+      ctx.arc(x, y, 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  function route(points, color) {
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (const point of points.slice(1)) ctx.lineTo(...point);
+    ctx.strokeStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    const [x, y] = points[points.length - 1];
+    const [px, py] = points[points.length - 2];
+    const angle = Math.atan2(y - py, x - px);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 10 * Math.cos(angle - .48), y - 10 * Math.sin(angle - .48));
+    ctx.lineTo(x - 10 * Math.cos(angle + .48), y - 10 * Math.sin(angle + .48));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  route([[-190, 0], [-143, 0]], orange);
+  route([[-63, 0], [-24, 0]], orange);
+  route([[20, -28], [20, -78], [109, -78]], violet);
+  route([[20, 28], [20, 78], [109, 78]], teal);
+  route([[191, -78], [226, -78], [226, -18]], violet);
+  route([[191, 78], [226, 78], [226, 18]], teal);
+  function box(x, y, w, h, color, radius) {
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y - h / 2, w, h, radius);
+    ctx.fillStyle = '#20242e';
+    ctx.strokeStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 2.5;
+    ctx.fill();
+    ctx.stroke();
+  }
+  box(-227, 0, 74, 40, orange, 20);
+  box(-103, 0, 80, 42, orange, 8);
+  ctx.beginPath();
+  ctx.moveTo(20, -32);
+  ctx.lineTo(60, 0);
+  ctx.lineTo(20, 32);
+  ctx.lineTo(-20, 0);
+  ctx.closePath();
+  ctx.fillStyle = '#39281f';
+  ctx.strokeStyle = orange;
+  ctx.shadowColor = orange;
+  ctx.fill();
+  ctx.stroke();
+  box(150, -78, 80, 36, violet, 8);
+  box(150, 78, 80, 36, teal, 8);
+  box(242, 0, 52, 36, teal, 18);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#f8e4d5';
+  ctx.font = '600 12px system-ui';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const [label, x, y] of [['START', -227, 0], ['STEP', -103, 0], ['?', 20, 0], ['YES', 150, -78], ['NO', 150, 78], ['END', 242, 0]]) {
+    ctx.fillText(label, x, y);
+  }
+  ctx.restore();
 }
 
 const options = document.querySelector('.options-panel');

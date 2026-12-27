@@ -115,6 +115,13 @@ For an existing renderer/scene/camera, use the embedded recipe in
 The [gallery](examples/showcase/) demonstrates basic layout, communities,
 immutable expansion, materials, flow, camera travel, a 1,000-node scene,
 host-owned Bloom, pin/release behavior, and Worker-backed dynamic patches.
+
+Choose [Flowcharts](examples/showcase/examples/flowcharts/index.html) in the film menu. Route a video frame through a motherboard, clear a launch, mix RGB light or test a city's backup power. Tap a chip or switch to change the route. Use the arrow keys to trace the signal step by step.
+
+Try [Motherboard in 3D](https://shoozes.github.io/tsl-smooth-graph-alpha/showcase/examples/flowcharts/index.html#board) or [the grouped 2D view](https://shoozes.github.io/tsl-smooth-graph-alpha/showcase/examples/flowcharts/index.html?view=2d&zoom=overview#board). Scroll, pinch or use **−** and **+** over a diagram. Zoom out to group connected steps, tap a numbered group to open it, or zoom in to reveal individual operations such as GPU queues and display links. Drag to pan at high magnification. Press **0** to return to the standard view.
+
+In **3D**, drag to orbit and choose **10k nodes** to increase the number of samples along the paths from 1,000 total nodes to 10,000. The viewer reports the backend and frame rate on your device. These fixed layouts exercise graph rendering, with two graph draws plus separate scene details. They don't measure force simulation throughput. Switch to **2D** for a simple SVG view that keeps your choices and playback position.
+
 [Search scan](examples/showcase/examples/search-scan/README.md) adds a reusable
 clustered search replay: deterministic seeking, travelling scanner filaments,
 progressive labels, and camera handoffs, with an explicit Canvas fallback.

@@ -69,9 +69,12 @@ image. To share a different deployment, update `site` in the
 | `showcase/films/index.html` | Interactive film viewer with a scene selector and static previews |
 | `react/index.html` | Bundled React migration example and accompanying licenses |
 | `showcase/index.html` | Gallery and main GPU graph |
+| `showcase/examples/flowcharts/index.html` | 3D and SVG flowcharts with direct links via `#launch`, `#color`, `#grid` and `#board`. Use `?view=2d#board` to open the SVG motherboard without loading Three.js. |
 | `showcase/examples/search-scan/index.html` | Search scan with GPU and explicit Canvas2D fallback |
 | `corpus/index.html` | Synthetic Corpus Atlas |
 | `pages-manifest.json` | Static artifact inventory and fingerprint |
+
+Flowchart links accept `?zoom=overview` for groups or `?zoom=detail` for individual operations before any scene fragment. For example, `?view=2d&zoom=detail#board` opens the expanded SVG motherboard. The default is the standard 3D diagram, with SVG fallback when GPU rendering is unavailable.
 
 Open individual example pages through the gallery. JavaScript modules require
 HTTP(S); opening exported HTML directly as `file://` is not a supported run

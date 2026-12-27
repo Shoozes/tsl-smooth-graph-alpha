@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#0c0c0e">
+    <title>Interactive flowcharts · ForceGraph TSL</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./flowcharts.css">
+    <script type="importmap">{"imports":{"three/webgpu":"../../../vendor/three.webgpu.js","three/tsl":"../../../vendor/three.tsl.js","@ours/forcegraph-tsl":"../../../dist/index.js","@ours/forcegraph-tsl/stage":"../../../dist/stage/index.js"}}</script>
+  </head>
+  <body data-example="flowcharts">
+    <header>
+      <a class="back" href="../../index.html#examples">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg> Examples
+      </a>
+      <strong>Flowcharts</strong>
+      <nav aria-label="Choose a flowchart">
+        <a href="#launch"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 16 6 13C8 7 14 3 21 3c0 7-4 13-10 15ZM6 13l-4-1 5-5h4m0 11 1 4 5-5v-4M7 17l-4 4"/><circle cx="15" cy="9" r="2"/></svg>Launch</a>
+        <a href="#color"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><circle cx="8" cy="15" r="6"/><circle cx="16" cy="15" r="6"/></svg>Color lab</a>
+        <a href="#grid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></svg>Power grid</a>
+        <a href="#board"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3M9 9h6v6H9Z"/></svg>Board</a>
+      </nav>
+      <div id="views" role="group" aria-label="Graph view">
+        <button id="spatial" title="Interactive 3D" aria-pressed="false" disabled>3D</button>
+        <button id="flat" title="Simple SVG" aria-pressed="false" disabled>2D</button>
+      </div>
+      <a class="source-link" href="./scenarios.js" target="_blank" rel="noopener">Source <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg></a>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <div>
+          <h1 id="title">Interactive flowcharts</h1>
+          <p id="hint">Preparing the diagram…</p>
+        </div>
+        <output id="result" aria-live="polite"></output>
+      </section>
+      <div class="stage">
+        <div id="field" hidden>
+          <canvas id="space" aria-hidden="true"></canvas>
+          <div id="labels" role="group" aria-labelledby="title" aria-describedby="hint"></div>
+        </div>
+        <svg id="chart" hidden xmlns="http://www.w3.org/2000/svg" role="group" aria-labelledby="title" aria-describedby="hint"></svg>
+        <noscript>Enable JavaScript to run the interactive flowcharts.</noscript>
+      </div>
+      <div id="tools" hidden>
+        <button id="home" aria-label="Reset camera" title="Reset camera">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg>
+        </button>
+        <span class="gesture">Drag to orbit</span>
+        <button id="scale" aria-pressed="false" title="Switch between 1,000 and 10,000 graph nodes">10k nodes</button>
+        <div class="zoom" role="group" aria-label="Zoom and detail">
+          <button id="zoom-out" aria-label="Zoom out" title="Zoom out (−)">−</button>
+          <button id="zoom-reset" aria-label="Reset zoom" title="Reset zoom (0)">Flow 100%</button>
+          <button id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+        </div>
+        <span class="metrics"><span id="device"></span><span id="size"></span><span id="fps"></span></span>
+      </div>
+      <footer>
+        <div class="transport" role="group" aria-label="Playback">
+          <button id="play" aria-label="Pause" title="Play or pause (Space)" disabled>
+            <svg class="pause" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h3v16H7zm7 0h3v16h-3z"/></svg>
+            <svg class="start" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z"/></svg>
+          </button>
+          <button id="step" aria-label="Next step" title="Next step (Right arrow)" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 5 16 12 6 19Z" fill="currentColor" stroke="none"/><path d="M18 5v14"/></svg>
+          </button>
+          <button id="reset" aria-label="Reset diagram" title="Reset diagram" disabled>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6"/></svg>
+          </button>
+          <button id="speed" title="Change playback speed" disabled>1×</button>
+        </div>
+        <div class="story">
+          <span id="count"></span>
+          <span id="caption"></span>
+        </div>
+        <div id="steps" role="group" aria-label="Jump to a step"></div>
+      </footer>
+    </main>
+    <script type="module" src="./flowcharts.js"></script>
+  </body>
+</html>
