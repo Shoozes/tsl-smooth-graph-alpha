@@ -476,6 +476,67 @@ def check_flowcharts(page, base, touch=False, backend='auto'):
         press('#zoom-reset')
         diagram(normal)
 
+    # Inspect a real gate, change its output and follow a wire back to its source.
+    press('nav a[href="#board"]')
+    press('[data-node=cpu]')
+    page.wait_for_selector('main[data-depth=die] .target')
+    page.wait_for_selector('#space[data-nodes="4096"]')
+    assert int(page.get_attribute('#space', 'data-links')) > 6000
+    assert page.get_attribute('#space', 'data-draws') == '2'
+    assert page.get_attribute('#space', 'data-path') == 'tsl'
+    assert page.locator('#labels .target').count() == 16
+    page.wait_for_function("Number(document.querySelector('#labels').style.opacity) === 1")
+    check_visible_graph(page, '#labels { visibility:hidden !important }')
+    press('.target[data-index="0"]')
+    page.wait_for_selector('main[data-depth=bank]')
+    press('.target[data-index="0"]')
+    page.wait_for_selector('main[data-depth=gates]')
+    assert page.inner_text('#probe').startswith('G0001 · XOR')
+    assert page.locator('.target[data-index="0"]').get_attribute('data-bit') == '1'
+    press('#bit-b')
+    assert page.locator('.target[data-index="0"]').get_attribute('data-bit') == '0'
+    press('.target[data-index="4"]')
+    assert page.locator('.target.driver').count() == 2
+    press('#probe button:first-of-type')
+    assert page.inner_text('#probe').startswith('G0001 · XOR')
+    press('#zoom-out')
+    assert page.locator('main[data-depth=bank]').count() == 1
+    press('#zoom-out')
+    assert page.locator('main[data-depth=die]').count() == 1
+    press('#path button:first-child')
+    diagram(8)
+    assert page.inner_text('#result') == 'GPU active'
+
+    # Inspecting HDMI must leave the paused CPU step intact on the next zoom.
+    press('#steps button:nth-child(2)')
+    caption = page.inner_text('#caption')
+    assert 'CPU' in caption
+    page.locator('[data-node=hdmi]').press('Enter')
+    assert page.locator('.target[data-index="0"]:focus').count() == 1
+    page.locator('.target[data-index="5"]').press('Enter')
+    assert page.locator('.target[data-index="80"]:focus').count() == 1
+    page.locator('.target[data-index="86"]').press('Enter')
+    assert page.locator('.target[data-index="1376"]:focus').count() == 1
+    for target in ['.target[data-index="86"]', '.target[data-index="5"]', '[data-node=hdmi]']:
+        page.keyboard.press('Escape')
+        assert page.locator(target + ':focus').count() == 1
+    press('#zoom-in')
+    diagram(12)
+    assert page.inner_text('#caption') == caption
+    page.locator('#inspect').press('Enter')
+    assert page.locator('.target[data-index="0"]:focus').count() == 1
+    page.locator('#path button:first-child').press('Enter')
+    assert page.locator('#inspect:focus').count() == 1
+
+    page.goto(url+'?backend='+backend+'&chip=gpu&gate=4096#board')
+    page.wait_for_selector('main[data-depth=gates] .target[aria-pressed="true"]')
+    assert page.inner_text('#probe').startswith('G4096')
+    press('#flat')
+    diagram(8, False)
+    assert page.locator('#inputs').is_hidden()
+    press('#spatial')
+    diagram(8)
+
 
 def inspect(browser, base):
     reports = []

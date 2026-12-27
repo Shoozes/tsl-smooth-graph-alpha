@@ -31,9 +31,13 @@
       <section class="intro" aria-labelledby="title">
         <div>
           <h1 id="title">Interactive flowcharts</h1>
+          <div id="path" role="group" aria-label="Chip navigation" hidden></div>
           <p id="hint">Preparing the diagram…</p>
         </div>
-        <output id="result" aria-live="polite"></output>
+        <div class="status">
+          <output id="result" aria-live="polite"></output>
+          <button id="inspect" hidden>Explore GPU ↗</button>
+        </div>
       </section>
       <div class="stage">
         <div id="field" hidden>
@@ -70,6 +74,11 @@
           </button>
           <button id="speed" title="Change playback speed" disabled>1×</button>
         </div>
+        <div id="inputs" role="group" aria-label="Logic inputs" hidden>
+          <button id="bit-a" aria-pressed="true">A 1</button>
+          <button id="bit-b" aria-pressed="false">B 0</button>
+        </div>
+        <div id="probe" aria-live="polite" hidden></div>
         <div class="story">
           <span id="count"></span>
           <span id="caption"></span>

@@ -119,6 +119,7 @@ export function ornaments(scene) {
   }
   return {
     animate,
+    hide() { for (const mesh of batches) mesh.visible = false; },
     dispose() {
       for (const mesh of batches) {
         mesh.removeFromParent();

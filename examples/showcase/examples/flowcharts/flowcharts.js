@@ -37,6 +37,11 @@ function tick(now) {
   frame = undefined;
   const dt = last === undefined ? 0 : Math.min(100, now - last);
   last = now;
+  if (space?.probe) {
+    move();
+    schedule();
+    return;
+  }
   fraction += dt * speeds[speedIndex] / duration;
   if (fraction >= 1) {
     anchor = undefined;
@@ -97,6 +102,7 @@ function fitSpace() {
   if (!playing || motion.matches) reveal = requestAnimationFrame(requestPaint);
 }
 function display(view, reason = '') {
+  if (space?.probe && cached) leaveChip();
   space = view;
   field.hidden = !space;
   tools.hidden = false;
@@ -110,6 +116,7 @@ function display(view, reason = '') {
     space.zoom(zoom.view);
     fitSpace();
   } else $('#labels').replaceChildren();
+  zoom.announce();
   if (chart) {
     $('#hint').textContent = flatReason + chart.hint;
     redraw();
@@ -136,7 +143,44 @@ async function chooseView(use3D) {
     flat.disabled = spatial.disabled = false;
   }
 }
+function leaveChip() {
+  space.leave();
+  zoom.announce();
+}
+function inspect(chip, gate) {
+  if (!space || space.probe || scenario !== scenarios.board) return;
+  try {
+    space.explore(chip, leaveChip, gate);
+  } catch (error) {
+    fallback(error);
+  }
+}
+function dive(x, y) {
+  if (!space || scenario !== scenarios.board) return false;
+  const field = $('#space').getBoundingClientRect();
+  const distance = label => {
+    const box = label.getBoundingClientRect();
+    return Math.hypot(box.x + box.width / 2 - field.x - (x + .5) * field.width,
+      box.y + box.height / 2 - field.y - (y + .5) * field.height);
+  };
+  const closest = [...$('#labels').children].sort((a, b) => distance(a) - distance(b))[0];
+  const item = graph.nodes.find(({ id }) => id === closest.dataset.node).data;
+  inspect(scenarios.board.build(settings).nodes.find(n => n.id === (item.parent ?? item.id)));
+  return true;
+}
 function redraw() {
+  const board = !!space && scenario === scenarios.board;
+  $('.stage').classList.toggle('drillable', board);
+  $('#inspect').hidden = !board;
+  if (board) {
+    const gpu = chart.nodes.find(n => n.toggle && n.enabled);
+    $('#inspect').textContent = 'Explore ' + gpu.label + ' ↗';
+    $('#inspect').onclick = () => inspect(gpu);
+  }
+  $('#hint').textContent = board
+    ? 'Tap a chip to explore its logic gates. Tap the other GPU to switch routes.'
+    : flatReason + chart.hint;
+  zoom.announce();
   if (space) {
     space.set(graph, ranks, settings);
     showStep();
@@ -163,7 +207,7 @@ async function start() {
       build(anchor);
       if (!motion.matches) stage.animate([{ opacity: .58 }, { opacity: 1 }], { duration: 180 });
     } else if (!space) zoomDiagram(svg, view);
-  }, (dx, dy) => space?.orbit(dx, dy));
+  }, (dx, dy) => space?.orbit(dx, dy), () => space?.probe, dive);
   await chooseView(!simple);
   spatial.onclick = () => { if (!space) chooseView(true); };
   flat.onclick = () => { if (space) chooseView(false); };
@@ -197,11 +241,16 @@ async function start() {
   }
   function activate(node) {
     const item = graph.nodes.find(({ id }) => id === node.dataset.node).data;
-    anchor = item.id;
     if (item.members?.length > 1) {
+      anchor = item.id;
       zoom.reset();
       return;
     }
+    if (space && scenario === scenarios.board && (!item.toggle || item.enabled)) {
+      const chip = scenario.build(settings).nodes.find(n => n.id === (item.parent ?? item.id));
+      return inspect(chip);
+    }
+    anchor = item.id;
     if (!item.toggle) {
       if (scenario === scenarios.launch && !item.enabled && !item.id.startsWith('detail-')) {
         settings.clear = !settings.clear;
@@ -221,6 +270,7 @@ async function start() {
     build();
   }
   function load() {
+    if (space?.probe) leaveChip();
     const key = location.hash.slice(1);
     scenario = Object.hasOwn(scenarios, key) ? scenarios[key] : scenarios.launch;
     $('.stage').classList.toggle('board', scenario === scenarios.board);
@@ -237,9 +287,15 @@ async function start() {
   }
 
   load();
+  if (space && scenario === scenarios.board && params.has('chip')) {
+    const chip = scenario.build(settings).nodes.find(n => n.id === params.get('chip'));
+    const gate = Number(params.get('gate'));
+    if (chip) inspect(chip, Number.isInteger(gate) && gate >= 1 && gate <= 4096 ? gate - 1 : undefined);
+  }
   window.addEventListener('hashchange', load);
   $('.stage').onclick = event => {
-    const node = event.target.closest('[data-node]');
+    if (event.target.closest('.target')) return;
+    const node = event.target.closest('[data-node]') ?? space?.pick(event.clientX, event.clientY);
     if (node) activate(node);
   };
   document.addEventListener('keydown', event => {
@@ -250,7 +306,9 @@ async function start() {
       if (!event.repeat) activate(node);
     } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
-      seek(step + (event.key === 'ArrowRight' ? 1 : -1));
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      if (space?.probe) space.probe.go(direction);
+      else seek(step + direction);
     } else if (event.code === 'Space' && !event.target.closest('button, a')) {
       event.preventDefault();
       if (!event.repeat) play(!playing);
@@ -264,11 +322,17 @@ async function start() {
     $('#speed').textContent = speeds[speedIndex] + '×';
   };
   for (const button of document.querySelectorAll('.transport button')) button.disabled = false;
+  // The controls and stage share a grid. Let it settle before resizing
+  // the backing buffer or updating readouts that can affect that grid.
+  let resizeFrame;
   const observer = new ResizeObserver(() => {
-    if (space) {
-      fitSpace();
-      move();
-    } else redraw();
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => {
+      if (space) {
+        fitSpace();
+        move();
+      } else redraw();
+    });
   });
   observer.observe($('.stage'));
   motion.onchange = () => {
@@ -280,6 +344,7 @@ async function start() {
     if (!event.persisted) cached?.dispose();
     cancelAnimationFrame(reveal);
     cancelAnimationFrame(pending);
+    cancelAnimationFrame(resizeFrame);
     pending = undefined;
     observer.disconnect();
     stopFrame();

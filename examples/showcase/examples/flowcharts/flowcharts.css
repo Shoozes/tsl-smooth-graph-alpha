@@ -441,3 +441,134 @@ footer {
 @media (max-width: 399px) and (max-height: 740px) {
   .beacon svg { display: none; }
 }
+
+/* Chip navigation and probes replace the story while a die is open. */
+.status { display: flex; align-items: center; gap: 18px; }
+#inspect, #inputs button {
+  border: 1px solid #454852;
+  background: #151821;
+  padding: 0 14px;
+  border-radius: 7px;
+  font: 600 14px var(--mono);
+}
+#inspect { color: #ffb184; }
+#inspect:hover { border-color: var(--accent); }
+main[data-depth] :is(#title,#inspect,#scale,.story,#steps,#step,#reset,#speed) { display: none; }
+main[data-depth] #field { background: radial-gradient(ellipse, #14343977, transparent 70%); }
+#path { display: flex; align-items: center; gap: 12px; }
+#path button { font-size: clamp(15px, 1.6vw, 28px); letter-spacing: -.03em; }
+#path button:first-child { color: var(--accent); }
+#path button:nth-child(n+3)::before { content: '/'; color: #717889; margin-right: 7px; }
+#path [aria-current] { color: white; }
+#inputs, #probe { display: flex; gap: 10px; align-items: center; }
+#inputs button { font-size: 16px; white-space: nowrap; }
+#inputs [aria-pressed=true] { background: #14302f; color: #79ffda; border-color: #4ab599; }
+#probe { font: 600 14px var(--mono); color: #e2eaf2; }
+#probe button { font: inherit; color: #8ad9ff; text-decoration: underline; text-underline-offset: 4px; }
+#probe button:hover { color: var(--accent); }
+.target {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 6px;
+  color: #eefaff;
+  padding: 4px 9px;
+  min-height: 34px;
+  touch-action: none;
+  border: 1px solid #83bbd56b;
+  background: #07111fef;
+  box-shadow: 0 3px 12px #0010198c;
+  font: 600 12px var(--mono);
+  gap: 5px;
+  white-space: nowrap;
+}
+.target:hover:enabled, .target:focus-visible { color: white; border-color: var(--accent); }
+.target b { color: #a6eeff; }
+.target[data-bit] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 9px;
+  color: #b5c6e3;
+  border-color: #516382;
+  background: #0a1223;
+  padding: 7px 14px;
+  font-size: 14px;
+}
+.target[data-bit] b { color: currentColor; }
+.target[data-bit="1"] { color: #79ffda; background: #052828; border-color: #3bc4a2; }
+.target[data-bit] svg { grid-column: 1 / -1; margin: auto; width: 56px; height: 32px; }
+.target[aria-pressed=true] { outline: 2px solid #ffa16e; outline-offset: 3px; }
+@media (max-height: 760px), (max-width: 1150px) {
+  .target:not([data-bit]) span { display: none; }
+  .target[data-bit] { font-size: 12px; gap: 3px 6px; padding: 4px 9px; }
+  .target[data-bit] svg { width: 44px; height: 25px; }
+}
+@media (max-width: 950px) {
+  .status { flex-direction: column; align-items: end; gap: 3px; }
+  #inspect { min-height: 33px; padding: 0 8px; font-size: 12px; }
+  #path { gap: 6px; }
+  #path button { font-size: 14px; min-width: 0; gap: 5px; }
+  #path button:nth-child(n+3)::before { margin: 0; }
+}
+@media (max-width: 740px), (orientation: portrait) {
+  .status { align-items: center; flex-direction: row; gap: 8px; }
+  main:not([data-depth]) .status:has(#inspect:not([hidden])) #result { display: none; }
+  main[data-depth] .intro { padding-top: 6px; row-gap: 0; }
+  main[data-depth] #path { grid-column: 1 / -1; }
+  main[data-depth] #path button { font-size: clamp(12px, 3.5vw, 16px); }
+  main[data-depth] .status { grid-row: 2; grid-column: 2; }
+  main[data-depth] #hint { grid-column: 1; font-size: 12px; }
+  main[data-depth] footer { grid-template-columns: auto 1fr; gap: 4px; }
+  #inputs { justify-content: flex-end; }
+  #probe { grid-column: 1/-1; min-height: 44px; font-size: clamp(11px, 3.2vw, 14px); gap: 7px; }
+  .target[data-bit] { padding: 4px 6px; font-size: 11px; gap: 3px 5px; }
+  .target[data-bit] svg { width: 39px; height: 22px; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  main[data-depth] .intro { padding-top: 0; }
+  #probe { font-size: 11px; gap: 5px; }
+  #inputs button { font-size: 12px; padding: 0 5px; }
+  .target:not([data-bit]) { min-height: 30px; padding: 1px 4px; }
+  .target[data-bit] { font-size: 10px; min-height: 26px; padding: 3px; }
+  .target[data-bit] svg { display: none; }
+  .status { flex-direction: row; }
+  main:not([data-depth]) .status:has(#inspect:not([hidden])) #result { display: none; }
+}
+@media (max-width: 340px) {
+  .target[data-bit] { font-size: 10px; gap: 2px 3px; padding: 4px; }
+  #probe { gap: 4px; }
+}
+.target.driver { border-color: #ffb17c; }
+main[data-depth] .stage { min-height: 260px; }
+main[data-depth] #tools { padding-bottom: 0; }
+main[data-depth] #inputs button { border-radius: 6px; }
+@media (max-height: 740px) and (orientation: portrait) {
+  main[data-depth] .intro { padding-top: 0; }
+  main[data-depth] #hint { min-height: 34px; }
+  main[data-depth] #tools { min-height: 44px; }
+  main[data-depth] footer { padding-block: 4px max(4px, env(safe-area-inset-bottom)); }
+  main[data-depth] .target:not([data-bit]) { min-height: 38px; }
+  main[data-depth] .target[data-bit] { font-size: 10px; padding: 3px; gap: 2px 3px; }
+  main[data-depth] .target[data-bit] svg { width: 35px; height: 19px; }
+}
+@media (max-height: 625px) and (orientation: portrait) {
+  main[data-depth] #hint { display: none; }
+  main[data-depth] #path { grid-column: 1 / -1; }
+  main[data-depth] .status { display: none; }
+  main[data-depth] .stage { min-height: 258px; }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  main[data-depth] .stage { min-height: 164px; }
+  main[data-depth] footer { min-height: 49px; padding-block: 2px; }
+  main[data-depth] #path button { min-height: 36px; }
+  main[data-depth] #tools { min-height: 36px; }
+  main[data-depth] #inputs { gap: 3px; }
+  main[data-depth] #probe { gap: 4px; }
+}
+@media (max-height: 350px) and (orientation: landscape) {
+  main[data-depth] .stage { min-height: 145px; }
+  main[data-depth] #path button { min-height: 32px; }
+  main[data-depth] .target:not([data-bit]) { min-height: 23px; }
+  main[data-depth] .target[data-bit] { min-height: 21px; }
+  main[data-depth] #probe { font-size: 10px; }
+}

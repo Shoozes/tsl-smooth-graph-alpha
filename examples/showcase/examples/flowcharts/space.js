@@ -1,6 +1,8 @@
 import * as T from 'three/webgpu';
 import * as TSL from 'three/tsl';
 import { createForceGraph3D, createThreePlatform } from '@ours/forcegraph-tsl';
+import { createDie } from './die.js';
+import { microscope } from './microscope.js';
 import { motherboard } from './board.js';
 import { network } from './network.js';
 import { ornaments } from './orbit.js';
@@ -55,13 +57,15 @@ export async function openSpace(backend, redraw, fallback) {
   let engine, accents, board, indexed, layout, labels, settings, ranks;
   let wideLoad = false, vertical, width, height, lastStep;
   let yaw = .22, pitch = -.12, dirty = true, frames = 0, since;
-  let colors, edgeColors, report, lens;
+  let colors, edgeColors, report, lens, die, probe, lastPaint;
   const styles = {
     radius: ({ data }) => data.radius,
-    color: ({ data }) => data.station === undefined ? edgeColors[data.edge].speck : colors[data.station]
+    color: ({ data }) => data.gate !== undefined ? die.color(data.gate) : data.station === undefined ? edgeColors[data.edge].speck : colors[data.station]
   };
   function dispose() {
     events.abort();
+    probe?.dispose();
+    die?.dispose();
     engine?.dispose();
     accents?.dispose();
     board?.dispose();
@@ -80,8 +84,8 @@ export async function openSpace(backend, redraw, fallback) {
       layout: { backend: 'local', autoStart: false, dimensions: 3 },
       nodes: styles,
       links: {
-        width: ({ data }) => layout.board ? (vertical ? 1.4 : 2.5) : (vertical ? 1.6 : 2.8) * (data.strength === 1 ? 1 : .32),
-        color: ({ data }) => edgeColors[data.edge][data.strength === 1 || layout.board ? 'core' : 'strand']
+        width: ({ data }) => data.gate !== undefined ? (data.local ? .38 : data.remote ? .035 : .18) : layout.board ? (vertical ? 1.4 : 2.5) : (vertical ? 1.6 : 2.8) * (data.strength === 1 ? 1 : .32),
+        color: ({ data }) => data.gate !== undefined ? die.color(data.gate, true) : edgeColors[data.edge][data.strength === 1 || layout.board ? 'core' : 'strand']
       }
     });
     engine.on('device-lost', () => fallback(new Error('Graphics device lost')));
@@ -112,7 +116,7 @@ export async function openSpace(backend, redraw, fallback) {
     renderer.setDrawingBufferSize(width, height, ratio);
     if (vertical !== portrait) {
       vertical = portrait;
-      if (indexed) populate();
+      if (indexed && !die) populate();
     }
     dirty = true;
     return true;
@@ -188,12 +192,19 @@ export async function openSpace(backend, redraw, fallback) {
   }
 
   function draw(step, fraction, turn, playing) {
-    if (dirty) project();
-    if (lastStep !== step) {
-      labels.forEach((label, i) => label.classList.toggle('lit', layout.stations[i].step === step));
-      lastStep = step;
+    if (probe) {
+      const time = performance.now();
+      if (playing && lastPaint !== undefined) die.signals.advance(Math.min(50, time - lastPaint));
+      lastPaint = playing ? time : undefined;
+      probe.paint(width, height);
+    } else {
+      if (dirty) project();
+      if (lastStep !== step) {
+        labels.forEach((label, i) => label.classList.toggle('lit', layout.stations[i].step === step));
+        lastStep = step;
+      }
+      accents.animate(camera, layout, indexed, step, fraction, turn);
     }
-    accents.animate(camera, layout, indexed, step, fraction, turn);
     engine.render();
     renderer.render(scene, camera);
     barrier?.drawImage(canvas, 0, 0, 1, 1, 0, 0, 1, 1);
@@ -223,6 +234,60 @@ export async function openSpace(backend, redraw, fallback) {
       since = now;
     }
   }
+  // Intersect the package plane so its entire face responds, even when tilted.
+  function pick(x, y) {
+    if (!board) return;
+    const r = canvas.getBoundingClientRect();
+    const ndc = new T.Vector2(2 * (x - r.left) / r.width - 1, 1 - 2 * (y - r.top) / r.height);
+    const ray = new T.Raycaster();
+    ray.setFromCamera(ndc, camera);
+    const z = probe ? 11.5 : vertical ? 19 : 26;
+    if (!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 0, 1), -z), point)) return;
+    if (probe) return probe.pick(point);
+    const index = layout.stations.findIndex(({ id, at }) => {
+      const large = id === 'cpu' || id === 'mux' || layout.stations.length === 4;
+      return Math.abs(at.x - point.x) <= (vertical ? large ? 56 : 45 : 63) &&
+        Math.abs(at.y - point.y) <= (vertical ? 29 : large ? 64 : 47);
+    });
+    return labels[index];
+  }
+  function explore(chip, exit, gate) {
+    const index = layout.stations.findIndex(s => s.id === chip.id);
+    const box = canvas.getBoundingClientRect();
+    const source = labels[index]?.getBoundingClientRect();
+    const start = source && {
+      x: (source.left + source.width / 2 - box.left) / box.width - .5,
+      y: (source.top + source.height / 2 - box.top) / box.height - .5
+    };
+    board.show(false);
+    accents.hide();
+    die = createDie(scene, chip.id);
+    engine.setData({ nodes: die.nodes, links: die.links });
+    report = true;
+    frames = 0;
+    since = undefined;
+    lastPaint = undefined;
+    probe = microscope(die, chip, camera, redraw, () => {
+      die.signals.update();
+      engine.setNodeStyle(styles);
+    }, exit, start, gate);
+  }
+  function leave() {
+    if (!probe) return;
+    probe.dispose();
+    die.dispose();
+    die = probe = undefined;
+    if (layout.vertical !== vertical) populate();
+    else {
+      engine.setData({ nodes: layout.nodes, links: layout.links });
+      board.show(true);
+    }
+    $('#labels').replaceChildren(...labels);
+    since = undefined;
+    frames = 0;
+    dirty = report = true;
+    redraw();
+  }
   function orbit(dx, dy) {
     yaw = clamp(yaw - dx * .004, vertical ? .5 : .82);
     pitch = clamp(pitch + dy * .004, vertical ? .48 : .38);
@@ -235,6 +300,7 @@ export async function openSpace(backend, redraw, fallback) {
     redraw();
   }
   $('#home').addEventListener('click', () => {
+    if (probe) return probe.home();
     yaw = .22;
     pitch = -.12;
     dirty = true;
@@ -246,5 +312,5 @@ export async function openSpace(backend, redraw, fallback) {
     set(indexed, ranks, settings);
     redraw();
   }, options);
-  return { set, resize, draw, orbit, zoom, dispose };
+  return { set, resize, draw, orbit, zoom, dispose, explore, leave, pick, get probe() { return probe; } };
 }

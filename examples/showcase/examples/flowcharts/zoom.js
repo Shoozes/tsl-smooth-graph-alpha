@@ -10,7 +10,7 @@ export function lens(scale) {
   return { level, magnification };
 }
 
-export function zoomControls(stage, initial, change, orbit) {
+export function zoomControls(stage, initial, change, orbit, probe, dive) {
   const minus = document.querySelector('#zoom-out'), plus = document.querySelector('#zoom-in');
   const center = document.querySelector('#zoom-reset');
   const pointers = new Map();
@@ -22,10 +22,17 @@ export function zoomControls(stage, initial, change, orbit) {
     stage.dataset.level = label.toLowerCase();
     stage.classList.toggle('panning', view.magnification > 1);
     minus.disabled = scale === stops[0];
-    plus.disabled = scale === stops.at(-1);
+    plus.disabled = scale === stops.at(-1) && !stage.classList.contains('drillable');
     center.textContent = label + ' ' + Math.round(scale * 100) + '%';
   }
   function apply(target, x = 0, y = 0, dx = 0, dy = 0) {
+    const active = probe();
+    if (active) {
+      if (target !== scale) active.scroll(Math.log(target / scale) / Math.log(1.5), x, y);
+      else active.orbit(dx * stage.clientWidth, dy * stage.clientHeight);
+      return;
+    }
+    if (scale === stops.at(-1) && target > scale && dive(x, y)) return;
     const next = Math.max(stops[0], Math.min(stops.at(-1), target));
     if (next === scale && !dx && !dy) return;
     const previous = view;
@@ -38,16 +45,21 @@ export function zoomControls(stage, initial, change, orbit) {
     announce();
     change(view, previous.level !== view.level);
   }
-  const increase = () => apply(stops.find(stop => stop > scale + .03) ?? stops.at(-1));
-  const decrease = () => apply(stops.findLast(stop => stop < scale - .03) ?? stops[0]);
+  const increase = () => probe() ? probe().go(1) : apply(stops.find(stop => stop > scale + .03) ?? scale * 1.5);
+  const decrease = () => probe() ? probe().go(-1) : apply(stops.findLast(stop => stop < scale - .03) ?? stops[0]);
+  function reset() {
+    probe()?.exit();
+    apply(1);
+  }
   plus.onclick = increase;
   minus.onclick = decrease;
-  center.onclick = () => apply(1);
+  center.onclick = reset;
   document.addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented || e.repeat) return;
     if (e.key === '+' || e.key === '=') increase();
     else if (e.key === '-') decrease();
-    else if (e.key === '0') apply(1);
+    else if (e.key === '0') reset();
+    else if (e.key === 'Escape' && probe()) probe().go(-1);
     else return;
     e.preventDefault();
   });
@@ -85,7 +97,8 @@ export function zoomControls(stage, initial, change, orbit) {
       const after = Math.hypot(other.x - e.clientX, other.y - e.clientY);
       apply(scale * after / before, ((other.x + p.x) / 2 - r.left) / r.width - .5,
         ((other.y + p.y) / 2 - r.top) / r.height - .5, dx / (2*r.width), dy / (2*r.height));
-    } else if (view.magnification > 1) {
+    } else if (probe()) probe().orbit(dx, dy);
+    else if (view.magnification > 1) {
       apply(scale, 0, 0, dx / r.width, dy / r.height);
     } else orbit(dx, dy);
     p.x = e.clientX;
@@ -102,5 +115,5 @@ export function zoomControls(stage, initial, change, orbit) {
     if (moved && e.detail) e.stopImmediatePropagation();
   }, true);
   announce();
-  return { get view() { return view; }, reset: () => apply(1) };
+  return { get view() { return view; }, reset, announce };
 }

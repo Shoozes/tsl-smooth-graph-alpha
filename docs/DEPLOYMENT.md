@@ -70,6 +70,7 @@ image. To share a different deployment, update `site` in the
 | `react/index.html` | Bundled React migration example and accompanying licenses |
 | `showcase/index.html` | Gallery and main GPU graph |
 | `showcase/examples/flowcharts/index.html` | 3D and SVG flowcharts with direct links via `#launch`, `#color`, `#grid` and `#board`. Use `?view=2d#board` to open the SVG motherboard without loading Three.js. |
+| `showcase/examples/flowcharts/index.html?chip=cpu&gate=1#board` | Start inside the simulated CPU at its first XOR gate. Omit `gate` to see the whole die. Chip IDs are `ram`, `nvme`, `cpu`, `gpu`, `igpu`, `mux`, `panel` and `hdmi`. Gate numbers run from 1 to 4096. SVG fallback opens the board. |
 | `showcase/examples/search-scan/index.html` | Search scan with GPU and explicit Canvas2D fallback |
 | `corpus/index.html` | Synthetic Corpus Atlas |
 | `pages-manifest.json` | Static artifact inventory and fingerprint |

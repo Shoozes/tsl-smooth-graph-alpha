@@ -89,6 +89,7 @@ export function motherboard(scene, layout) {
   });
   scene.add(mesh);
   return {
+    show(active) { mesh.visible = active; },
     update(indexed) {
       strips.forEach((index, i) => {
         const node = indexed.nodes[i].data;

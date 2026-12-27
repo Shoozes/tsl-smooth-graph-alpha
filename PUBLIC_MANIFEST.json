@@ -2,10 +2,10 @@
   "schema": "public-release-manifest/v1",
   "project": "tsl-smooth-graph",
   "status": "pass",
-  "generated_at_utc": "2026-12-27T03:49:17.358Z",
+  "generated_at_utc": "2026-12-27T04:17:00.457Z",
   "fingerprint_algorithm": "sha256-json-file-table-v1",
   "fingerprint_definition": "SHA256(UTF8(JSON.stringify({schema:\"public-source-content/v1\",files:<ordered path,bytes,sha256 table>}) + \"\\n\"))",
-  "source_fingerprint_sha256": "502f3451d773a37d8e6afcfaadcace5960884e4082f29973c4c77142ecaa8fc5",
+  "source_fingerprint_sha256": "99f514a6de5a622d52e1936ffea5c4b1b5a4da019dfe0bfe405b9f7649383831",
   "self_manifest_exclusion": "PUBLIC_MANIFEST.json",
   "manifest_complete": true,
   "verification_exclusions": [
@@ -13,9 +13,9 @@
     "dist",
     "node_modules"
   ],
-  "file_count": 229,
-  "total_file_bytes": 3715700,
-  "scanned_text_files": 213,
+  "file_count": 233,
+  "total_file_bytes": 3756182,
+  "scanned_text_files": 217,
   "binary_ascii_string_scans": 16,
   "files": [
     {
@@ -50,8 +50,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 8807,
-      "sha256": "fa3b0487a17df7233504b26548798d4dc2c849b46654e16089dea6b82f6b51b5"
+      "bytes": 9382,
+      "sha256": "00a87286084b0d89a79b6da283291f5c1593e3bf6412b66db689e7104a71a2c4"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -80,8 +80,8 @@
     },
     {
       "path": "docs/DEPLOYMENT.md",
-      "bytes": 7206,
-      "sha256": "c4de354fe20263726101bc2def5c79d614493f34c95cb25ff5426b3916cc7a6c"
+      "bytes": 7504,
+      "sha256": "bed1ea2f21b3a3d4a920272f1344542dff44960f448cbd11b194a2f761040db1"
     },
     {
       "path": "docs/LAUNCH.md",
@@ -105,8 +105,8 @@
     },
     {
       "path": "docs/VERIFICATION.md",
-      "bytes": 4921,
-      "sha256": "3d685e75ae01d5630a8197a3ef1c51249812660feae1d6d34661b2ec0d38bdae"
+      "bytes": 5182,
+      "sha256": "3bf43ae742df81264fd930f83f48f5bde5d7385f4bcff4e164fc18fb1a106297"
     },
     {
       "path": "docs/VIDEO_REFERENCE_WORKFLOW.md",
@@ -230,8 +230,8 @@
     },
     {
       "path": "examples/showcase/examples/flowcharts/board.js",
-      "bytes": 4620,
-      "sha256": "9cf96ca7d545cafad0299537bd0e62569dba5500a0090cf7bfc0a8cb1e9937e8"
+      "bytes": 4665,
+      "sha256": "383679e9e35623f9758369ee71bc51b512bf24f7dd8c63eb9fd54b0c57553d89"
     },
     {
       "path": "examples/showcase/examples/flowcharts/detail.js",
@@ -244,24 +244,34 @@
       "sha256": "434ff1ea9c4fb545451efb9929239c7b2092555badcdc58af4f820eb9fbda658"
     },
     {
+      "path": "examples/showcase/examples/flowcharts/die.js",
+      "bytes": 7548,
+      "sha256": "0fb5e6b96f491ddf4863547bf3018de75a0c87a3dccb8d8c25fd334beaa28509"
+    },
+    {
       "path": "examples/showcase/examples/flowcharts/flowcharts.css",
-      "bytes": 17184,
-      "sha256": "e21b9c336b6f2d468eaea716027e893f68f317bcd6739098cd927b230909cd57"
+      "bytes": 23056,
+      "sha256": "034c95975352890570bc9968d268990f84dd67190b3254101d0f47da44a05047"
     },
     {
       "path": "examples/showcase/examples/flowcharts/flowcharts.js",
-      "bytes": 10638,
-      "sha256": "1d6a48925fd4d39d392db2c62816a9128ccbfc0713f937fe97d0cb2a210463d7"
+      "bytes": 13269,
+      "sha256": "6586407c4a74b85df253a06105ef042309ab5fe4c62bc559d0ec1e9b4772d43a"
     },
     {
       "path": "examples/showcase/examples/flowcharts/index.html",
-      "bytes": 4984,
-      "sha256": "db4c64e23f0f4236503240f08a765511b96cb625760a6f237b06050db188523a"
+      "bytes": 5443,
+      "sha256": "4abb67c70b652e25f2aee414b87acf19c9f705e1e27b45615aafbf906f11778c"
     },
     {
       "path": "examples/showcase/examples/flowcharts/marks.js",
       "bytes": 3226,
       "sha256": "3b52ce0f56fed6d94921845b1d2fce5601e8c68aaa1fc6e8f350b3c7bd22dc8c"
+    },
+    {
+      "path": "examples/showcase/examples/flowcharts/microscope.js",
+      "bytes": 10027,
+      "sha256": "e47fec832ac5b34a23ccd4cc2f7140dc06faca9ed42fa74eec116be9a89c0055"
     },
     {
       "path": "examples/showcase/examples/flowcharts/network.js",
@@ -270,8 +280,8 @@
     },
     {
       "path": "examples/showcase/examples/flowcharts/orbit.js",
-      "bytes": 5955,
-      "sha256": "8898dd2095a3e2dfc0ca09059358b1e44dffa33f28e4f1fd98ccf046dd78702e"
+      "bytes": 6021,
+      "sha256": "337b791eba6aedda05b463709f131005867d96bf712a78acbad50f71c11d09f3"
     },
     {
       "path": "examples/showcase/examples/flowcharts/scenarios.js",
@@ -279,14 +289,19 @@
       "sha256": "4c43ef6046e6e1209258e9985d032088009efc065eee13d4a9bb2ea6fdf5bb69"
     },
     {
+      "path": "examples/showcase/examples/flowcharts/silicon.js",
+      "bytes": 3574,
+      "sha256": "4ad3707322a2024da2d6e349ee83a3c50ba2a542a04e4b06c1cf1f5e4b930dad"
+    },
+    {
       "path": "examples/showcase/examples/flowcharts/space.js",
-      "bytes": 10508,
-      "sha256": "f9272e2b29f397e72ebce8a35f5dd7ae824a11874d1cf0dcff7b81825a5a57cc"
+      "bytes": 13218,
+      "sha256": "603334e1a47b70fdf5b05a0988b73f1709fe938c309a0fb00b8ac811ef58d411"
     },
     {
       "path": "examples/showcase/examples/flowcharts/zoom.js",
-      "bytes": 4743,
-      "sha256": "b2211bebe1f74a5df631652bf1ddf2cbbc210d622c12480055645652d4b97c39"
+      "bytes": 5302,
+      "sha256": "9678099c619ca62be927c49ef93bcfa5bebc66af608c2502ac27fce516599d98"
     },
     {
       "path": "examples/showcase/examples/manifest.js",
@@ -645,8 +660,8 @@
     },
     {
       "path": "scripts/browser/verify-films.py",
-      "bytes": 30701,
-      "sha256": "8041f1f9ecc129e5cc4db72c07cb230d7b4d0c61883207428977365c94690297"
+      "bytes": 33695,
+      "sha256": "bcd7b30ada2378f44a2ebf1084796d869fcfc24778e2deda6ec2454605588893"
     },
     {
       "path": "scripts/build-pages.mjs",
@@ -675,8 +690,8 @@
     },
     {
       "path": "scripts/run-tests.mjs",
-      "bytes": 1908,
-      "sha256": "6c70480a72b17f768d77fabc91863e9c46f353bfba0c9fe7985d104def8fc2e6"
+      "bytes": 1930,
+      "sha256": "aff2b665a4fd3fd2c4af59891da88b5bdab1cdb50f675ae4a63f3f67f821452a"
     },
     {
       "path": "scripts/showcase-server.mjs",
@@ -1009,6 +1024,11 @@
       "sha256": "cf8ba15c73927f323abcd22d549703f21c3513fcbfc10867cf3f30110e0babfa"
     },
     {
+      "path": "tests/browser/silicon.test.mjs",
+      "bytes": 2841,
+      "sha256": "3652da3b1ef95bb24692ec190223a283806fd711d26a71046276d5d5361b87eb"
+    },
+    {
       "path": "tests/browser/static-server.test.mjs",
       "bytes": 18120,
       "sha256": "40befa4ee5bf238f787917ae149952a35f63a9c765f3abda9778a8b9da0f0a2b"
@@ -1319,29 +1339,24 @@
   "review": {
     "kind": "public-release-candidate",
     "reviewer": "Codex/root",
-    "base_commit": "33d8a0ddf753eb97f0065b3976305f9c1029c549",
+    "base_commit": "1fabc8eb5b8f1f8ae634a43bc0d5988a29d7df62",
     "added": [
-      "examples/showcase/examples/flowcharts/board.js",
-      "examples/showcase/examples/flowcharts/detail.js",
-      "examples/showcase/examples/flowcharts/diagram.js",
-      "examples/showcase/examples/flowcharts/flowcharts.css",
-      "examples/showcase/examples/flowcharts/flowcharts.js",
-      "examples/showcase/examples/flowcharts/index.html",
-      "examples/showcase/examples/flowcharts/marks.js",
-      "examples/showcase/examples/flowcharts/network.js",
-      "examples/showcase/examples/flowcharts/orbit.js",
-      "examples/showcase/examples/flowcharts/scenarios.js",
-      "examples/showcase/examples/flowcharts/space.js",
-      "examples/showcase/examples/flowcharts/zoom.js",
-      "tests/browser/flowcharts.test.mjs"
+      "examples/showcase/examples/flowcharts/die.js",
+      "examples/showcase/examples/flowcharts/microscope.js",
+      "examples/showcase/examples/flowcharts/silicon.js",
+      "tests/browser/silicon.test.mjs"
     ],
     "changed": [
       "README.md",
       "docs/DEPLOYMENT.md",
       "docs/VERIFICATION.md",
-      "examples/showcase/examples/manifest.js",
-      "examples/showcase/films/index.html",
-      "examples/showcase/showcase.js",
+      "examples/showcase/examples/flowcharts/board.js",
+      "examples/showcase/examples/flowcharts/flowcharts.css",
+      "examples/showcase/examples/flowcharts/flowcharts.js",
+      "examples/showcase/examples/flowcharts/index.html",
+      "examples/showcase/examples/flowcharts/orbit.js",
+      "examples/showcase/examples/flowcharts/space.js",
+      "examples/showcase/examples/flowcharts/zoom.js",
       "scripts/browser/verify-films.py",
       "scripts/run-tests.mjs"
     ],
@@ -1352,7 +1367,7 @@
       "python scripts/browser/verify-films.py"
     ],
     "checks": [
-      "Public file and media inventory, disclosure checks, product and tooling tests, documentation links, 23 Chromium routes and grouped, standard and detailed 3D and SVG flowcharts in Chromium, Firefox and WebKit."
+      "Public file and media inventory, disclosure checks, product and tooling tests, documentation links, 23 Chromium routes and the 3D chip, gate, keyboard navigation and SVG flowchart checks in Chromium, Firefox and WebKit."
     ]
   },
   "findings_count": 0,

@@ -7,6 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const exampleTests = [
   'camera-timing.test.mjs',
   'flowcharts.test.mjs',
+  'silicon.test.mjs',
   'corpus-framing.test.mjs',
   'corpus-navigation.test.mjs',
   'dynamic-routes.test.mjs',
