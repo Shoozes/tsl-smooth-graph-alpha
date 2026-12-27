@@ -2,10 +2,10 @@
   "schema": "public-release-manifest/v1",
   "project": "tsl-smooth-graph",
   "status": "pass",
-  "generated_at_utc": "2026-12-27T04:53:14.796Z",
+  "generated_at_utc": "2026-12-27T05:58:15.077Z",
   "fingerprint_algorithm": "sha256-json-file-table-v1",
   "fingerprint_definition": "SHA256(UTF8(JSON.stringify({schema:\"public-source-content/v1\",files:<ordered path,bytes,sha256 table>}) + \"\\n\"))",
-  "source_fingerprint_sha256": "b6fd08b7d3178ea73a30ff1ca3a73133645a1c33a707ab0b3fc3d5ff58015317",
+  "source_fingerprint_sha256": "a24150fabc5c898fdf7f8bf36345022a92fff899ed0b3b71d6ebc64db5e58153",
   "self_manifest_exclusion": "PUBLIC_MANIFEST.json",
   "manifest_complete": true,
   "verification_exclusions": [
@@ -13,9 +13,9 @@
     "dist",
     "node_modules"
   ],
-  "file_count": 246,
-  "total_file_bytes": 3954975,
-  "scanned_text_files": 230,
+  "file_count": 262,
+  "total_file_bytes": 4584126,
+  "scanned_text_files": 246,
   "binary_ascii_string_scans": 16,
   "files": [
     {
@@ -50,8 +50,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 11499,
-      "sha256": "f3148e3ecd77a07cfcab80fa76ff03ae6442d95bff288618c90a5c22d16a57a3"
+      "bytes": 12715,
+      "sha256": "3374025cddf3ba73a238e67826b6991f77c7ebb926a778e9811c8535ffe7c4a4"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -80,8 +80,8 @@
     },
     {
       "path": "docs/DEPLOYMENT.md",
-      "bytes": 8951,
-      "sha256": "75f291ce94a2bb7b4ae5977b6d2804b79198abf70b2d81990090f132367b9a8e"
+      "bytes": 9373,
+      "sha256": "e9473131dc5b303cca28956f1bf39742bf08c801678c5e344117d337cf40610c"
     },
     {
       "path": "docs/LAUNCH.md",
@@ -105,8 +105,8 @@
     },
     {
       "path": "docs/VERIFICATION.md",
-      "bytes": 5819,
-      "sha256": "83bbc63f7c03d9496e4937826e1f4515afbc4d29c3ee1eb6ea404b090634b04b"
+      "bytes": 6484,
+      "sha256": "e364c3fb9a8e862ad393beb9062b37cf6548316a7b4297b60c237b423a701c9c"
     },
     {
       "path": "docs/VIDEO_REFERENCE_WORKFLOW.md",
@@ -185,8 +185,8 @@
     },
     {
       "path": "examples/showcase/examples/bloom/bloom.js",
-      "bytes": 14077,
-      "sha256": "fa5c964084cafb897395c137899cfaf75b55010c4b1395d9359008a2d21984a5"
+      "bytes": 15575,
+      "sha256": "acc13d079b8407e2439607b2560bf1471bcfc6ed23f23add462810d5c2dc93bd"
     },
     {
       "path": "examples/showcase/examples/bloom/index.html",
@@ -210,13 +210,13 @@
     },
     {
       "path": "examples/showcase/examples/example.css",
-      "bytes": 10642,
-      "sha256": "7acc7541cfecfcd33697b6bf3e8533832c040db3292bdb7df430f70ec7e1ca3e"
+      "bytes": 12019,
+      "sha256": "1e68239ea1bca871ee01706ccd7560dab09d011cd00ef5b1a9dc3738d6c1d7b4"
     },
     {
       "path": "examples/showcase/examples/example.js",
-      "bytes": 59117,
-      "sha256": "ca435b610ffdf4b8bd35475f455ab667bda4b69aeeee32db546ac311c3f4ddbd"
+      "bytes": 60947,
+      "sha256": "23e9506d789c3008ed7f74f8f65177751f03edc3f6ab7f244402e305419946ce"
     },
     {
       "path": "examples/showcase/examples/expandable/index.html",
@@ -230,8 +230,13 @@
     },
     {
       "path": "examples/showcase/examples/flowcharts/board.js",
-      "bytes": 4665,
-      "sha256": "383679e9e35623f9758369ee71bc51b512bf24f7dd8c63eb9fd54b0c57553d89"
+      "bytes": 3583,
+      "sha256": "cc5687968e4ec3e5a2d83c70010e7b9a57d2c774dd9d09e73ee0e0406d6d385c"
+    },
+    {
+      "path": "examples/showcase/examples/flowcharts/chip.js",
+      "bytes": 1436,
+      "sha256": "d3b7f5045d891f197b9db1e4a4997ebb20952ee03972a1a819c4228320fb2720"
     },
     {
       "path": "examples/showcase/examples/flowcharts/detail.js",
@@ -335,8 +340,8 @@
     },
     {
       "path": "examples/showcase/examples/runtime/create-example-shell.js",
-      "bytes": 4489,
-      "sha256": "063c789cbff4cc05a7b57eee7a275022b6c95cef986ec5fa840fba057b0862c9"
+      "bytes": 4528,
+      "sha256": "c22113e059bf992f8548ff7569b213f9c3b40735dec6784cbf4a7c3a52d072ec"
     },
     {
       "path": "examples/showcase/examples/runtime/node-spawn-motion.js",
@@ -535,8 +540,8 @@
     },
     {
       "path": "examples/showcase/index.html",
-      "bytes": 4686,
-      "sha256": "6b6959486989fb67100845a20952e0b59c47042a99dd0eac3dd40e184f00071a"
+      "bytes": 4725,
+      "sha256": "930f2fd75c2239bd00362c87c057062c33479c6715ef2262365bbe4d12812d86"
     },
     {
       "path": "examples/showcase/media/corpus-atlas.png",
@@ -565,23 +570,53 @@
     },
     {
       "path": "examples/showcase/showcase-model.js",
-      "bytes": 12550,
-      "sha256": "f9bce79c1550ca5711f5caea28285b4228a3fde7b770fa3159f0712debe05d42"
+      "bytes": 14116,
+      "sha256": "e92d32d32db6637e974d744cb2da96df13446849dc9f2e10700a8b3eed203fd5"
     },
     {
       "path": "examples/showcase/showcase.css",
-      "bytes": 6534,
-      "sha256": "5d2ebfd1c059319a9934a1f565533cffce3c8a6bd1255408c7b27af68b4cdec1"
+      "bytes": 7391,
+      "sha256": "de02e4e8d4e501e2f2642f927405070376666f663ba555bbad2d2f39db2db3cb"
     },
     {
       "path": "examples/showcase/showcase.js",
-      "bytes": 28946,
-      "sha256": "15d0da28f8efab8cc6b67cbc9c0bd15de5a695d3c4a44d5ff5027c094b79660e"
+      "bytes": 30028,
+      "sha256": "89ef1053bd145fc3e2d51b3c701a68b7b36721a42200b6fa789d9099c007e6c8"
+    },
+    {
+      "path": "examples/showcase/vault/circuit-hud.js",
+      "bytes": 6245,
+      "sha256": "ed1a0657d8c0cd7a85f3369a8db1f322d2ff4eda8863097bf834e0de3a5ab751"
+    },
+    {
+      "path": "examples/showcase/vault/circuit.js",
+      "bytes": 7107,
+      "sha256": "9256e65f6cf17201c23a1ba27a7305527a387a71e06be50358e8cd642e32c562"
+    },
+    {
+      "path": "examples/showcase/vault/detail.js",
+      "bytes": 6613,
+      "sha256": "f1e9dfd4c4cb01b7eba47e7fd699aff6ee8e89bfa166a090c641224195d396f4"
+    },
+    {
+      "path": "examples/showcase/vault/drift.js",
+      "bytes": 2150,
+      "sha256": "759df14a83d70c1c3b418c7cb64ff4a36ffccc33b38ae2a9ded484c8686a9b6e"
+    },
+    {
+      "path": "examples/showcase/vault/film-style.js",
+      "bytes": 8711,
+      "sha256": "d516f0f656ebd4cf238e356b5ba21920df60f45afa5ce2350cc5fdce123516a9"
     },
     {
       "path": "examples/showcase/vault/gpu.js",
-      "bytes": 2565,
-      "sha256": "399230608b7ed1cd867acef83a4bd5a3e5732a9f67aa52a2e089389f55684d15"
+      "bytes": 4483,
+      "sha256": "6e01a8b00aabd18b280a8e3642fefa453537c12789916cf5f4bd1b412395d6c8"
+    },
+    {
+      "path": "examples/showcase/vault/hardware.js",
+      "bytes": 2676,
+      "sha256": "d4c7a0e9ddf364214ad628ff60525b5c5b16d466d6d6c1cf4954d7b5eed74130"
     },
     {
       "path": "examples/showcase/vault/import.js",
@@ -590,18 +625,28 @@
     },
     {
       "path": "examples/showcase/vault/index.html",
-      "bytes": 4880,
-      "sha256": "458c566961859825cbe2314c5f9063c5c0657e94e33deac69743cd1cec6297d6"
+      "bytes": 5420,
+      "sha256": "0d93ba719bf3339d1c8cf70f26d3496580d306509c47bfce2a29508f508f5893"
+    },
+    {
+      "path": "examples/showcase/vault/marks.js",
+      "bytes": 5611,
+      "sha256": "32d750c1f52e49e810630030163766d21e5875cc12a9fbf5cad515b479f0434b"
     },
     {
       "path": "examples/showcase/vault/stage.js",
-      "bytes": 13220,
-      "sha256": "9830f33555e42696cdef80c0b8a3924a0014ff9800ed08ec212b56cbf9ea6349"
+      "bytes": 19661,
+      "sha256": "71a0d7a2a1d24ae988f28dcc6ac735c75d16722719c1d20f3711695448e6212a"
     },
     {
       "path": "examples/showcase/vault/three-index.js",
       "bytes": 97331,
       "sha256": "b183ad5aa8d0ad9f46f4a467123fc93688772823a5a0f08803877a20ce9f6b87"
+    },
+    {
+      "path": "examples/showcase/vault/three-members.js",
+      "bytes": 519795,
+      "sha256": "932edb6a602c5b066e5a50c6e11bff7cde0c519cc8dae194c42c4274a56c8390"
     },
     {
       "path": "examples/showcase/vault/three.js",
@@ -610,18 +655,33 @@
     },
     {
       "path": "examples/showcase/vault/vault.css",
-      "bytes": 7123,
-      "sha256": "753ca305f8c7557ffc363f0a6d88054a85724968df4e29d9cb10a548ff7e60b9"
+      "bytes": 11414,
+      "sha256": "94d4cf85d9d4bb65efe7ee1677471d0d5c861baeea7296411f282d4f68fe759d"
     },
     {
       "path": "examples/showcase/vault/vault.js",
-      "bytes": 11251,
-      "sha256": "754789cb6e55d6b33ca7d1776c16cad2d9767e1cb908c8adda45ab65b56c270a"
+      "bytes": 19242,
+      "sha256": "89f50cab23f1210f2663d001f785e57d989b35a74c42b4e2e752ba7d8e64f69e"
     },
     {
       "path": "examples/showcase/vault/views.js",
-      "bytes": 9230,
-      "sha256": "61112aae8225915cf00eac69d2f1806187ce6bbd60cc380167e3e09d349217d4"
+      "bytes": 11194,
+      "sha256": "14497e925da8cac28e2a02a73ae21895e5acb2e4ae36f5d5b5a27f29888cd0bf"
+    },
+    {
+      "path": "examples/theme/palettes.js",
+      "bytes": 2134,
+      "sha256": "b58ab82fbdeb8b7dce6b8d916ef9cfb6084e75e2d4f5c5fc623421a13e42652f"
+    },
+    {
+      "path": "examples/theme/picker.css",
+      "bytes": 2961,
+      "sha256": "5934fdc0bd065110095b5e321be1a5607cc913cd4c4eea3ff2b299ce6db652bb"
+    },
+    {
+      "path": "examples/theme/picker.js",
+      "bytes": 5902,
+      "sha256": "dba106664f542abeb9f60a6a2cfadf23056bbfee6a519b587c686621a2525351"
     },
     {
       "path": "examples/theme/vector-relay.css",
@@ -705,13 +765,13 @@
     },
     {
       "path": "scripts/browser/verify-films.py",
-      "bytes": 33714,
-      "sha256": "ce62a1d8ef65704da9b93586d1fb4dba04f7960808877d56c2a0db187efe02fb"
+      "bytes": 33970,
+      "sha256": "4bda4ff021113c357c2027070f31f07430dbc7544709b2d865dd7ec8061ec728"
     },
     {
       "path": "scripts/browser/verify-vaults.py",
-      "bytes": 12150,
-      "sha256": "9714ff7bb5f7f09aa806d7c2008eb69e8e3dbcda8f67203ab75e48003a6b3edd"
+      "bytes": 19060,
+      "sha256": "d51471e89454a7fcbe15135e2d9c3175fedabaf87ddc5a7455e3183da26ebec7"
     },
     {
       "path": "scripts/build-pages.mjs",
@@ -725,8 +785,8 @@
     },
     {
       "path": "scripts/build-three-vault.mjs",
-      "bytes": 3063,
-      "sha256": "3d2180d4529834b0d5d43746fe66d12d087831e08b9a8bf401389a03c5ed959e"
+      "bytes": 5840,
+      "sha256": "d1be2a92d2478c46e1ac168bd7464da001a211d7e248c9044f736c65633ffd8b"
     },
     {
       "path": "scripts/check-docs.mjs",
@@ -745,8 +805,8 @@
     },
     {
       "path": "scripts/run-tests.mjs",
-      "bytes": 1983,
-      "sha256": "6dc666d16c91b1a7b898d27a13ae14bd613656443783396b27f561a387baaf2f"
+      "bytes": 2097,
+      "sha256": "9a18b0e47ac1fb1999039a27b05fef9762b0984fc1ee89874dd9aeff295d1f00"
     },
     {
       "path": "scripts/showcase-server.mjs",
@@ -785,8 +845,8 @@
     },
     {
       "path": "source/core/GraphController.ts",
-      "bytes": 86749,
-      "sha256": "6bff2956036ba7c772fcd1906c1bbc1720e1d408b5477502efa91bd3843d34fb"
+      "bytes": 86831,
+      "sha256": "f7c645de5e77436f06612dd3751731a58c6804060700866dc70fe16de24f6aff"
     },
     {
       "path": "source/core/errors.ts",
@@ -1089,6 +1149,26 @@
       "sha256": "40befa4ee5bf238f787917ae149952a35f63a9c765f3abda9778a8b9da0f0a2b"
     },
     {
+      "path": "tests/browser/three-detail.test.mjs",
+      "bytes": 5405,
+      "sha256": "6c8a53c598cb87b83da2b7b9d4617fa067771e3a6db7fb26f67644d9dd71f128"
+    },
+    {
+      "path": "tests/browser/three-members.test.mjs",
+      "bytes": 2595,
+      "sha256": "34ed85a114df160ab84e99f12aff31dc70f8aff5dd4be8cf89a394cc2e79651f"
+    },
+    {
+      "path": "tests/browser/vault-circuit.test.mjs",
+      "bytes": 3470,
+      "sha256": "944d2876dd9fde31a7d575a1d9537d3a273ba00d4e5b21878951b221911e6cf4"
+    },
+    {
+      "path": "tests/browser/vault-film-style.test.mjs",
+      "bytes": 2782,
+      "sha256": "9a3b87f042e20c90ab3fbf124d421b04d43ea10ef2a8f91347f06761049bf004"
+    },
+    {
       "path": "tests/browser/vault-import.test.mjs",
       "bytes": 9670,
       "sha256": "99eba38ba7db2d98321dcb23f8fab7eb8642f3128987603be31c209d255bd320"
@@ -1205,8 +1285,8 @@
     },
     {
       "path": "tests/product/three-adapter.test.ts",
-      "bytes": 46783,
-      "sha256": "566ecf1e6eedd042397a96414395d905030348b477a033edd831112ab8da800d"
+      "bytes": 47548,
+      "sha256": "4b693ce111a3c04be2ecdadc1c124a99b6729fb1bee00eca1b3409746b602c9c"
     },
     {
       "path": "tests/product/three-host.test.ts",
@@ -1404,41 +1484,50 @@
   "review": {
     "kind": "public-release-candidate",
     "reviewer": "Codex/root",
-    "base_commit": "51639015f2a5d042a7f8a569e613dfbe246417ba",
+    "base_commit": "85e017928dac0ce48d0c1bf5718f0e730845aef5",
     "added": [
-      "examples/showcase/vault/gpu.js",
-      "examples/showcase/vault/import.js",
-      "examples/showcase/vault/index.html",
-      "examples/showcase/vault/stage.js",
-      "examples/showcase/vault/three-index.js",
-      "examples/showcase/vault/three.js",
-      "examples/showcase/vault/vault.css",
-      "examples/showcase/vault/vault.js",
-      "examples/showcase/vault/views.js",
-      "scripts/browser/verify-vaults.py",
-      "scripts/build-three-vault.mjs",
-      "tests/browser/vault-import.test.mjs",
-      "tests/browser/vault-views.test.mjs"
+      "examples/showcase/examples/flowcharts/chip.js",
+      "examples/showcase/vault/circuit-hud.js",
+      "examples/showcase/vault/circuit.js",
+      "examples/showcase/vault/detail.js",
+      "examples/showcase/vault/drift.js",
+      "examples/showcase/vault/film-style.js",
+      "examples/showcase/vault/hardware.js",
+      "examples/showcase/vault/marks.js",
+      "examples/showcase/vault/three-members.js",
+      "examples/theme/palettes.js",
+      "examples/theme/picker.css",
+      "examples/theme/picker.js",
+      "tests/browser/three-detail.test.mjs",
+      "tests/browser/three-members.test.mjs",
+      "tests/browser/vault-circuit.test.mjs",
+      "tests/browser/vault-film-style.test.mjs"
     ],
     "changed": [
       "README.md",
       "docs/DEPLOYMENT.md",
       "docs/VERIFICATION.md",
-      "examples/corpus/index.html",
-      "examples/react/index.html",
+      "examples/showcase/examples/bloom/bloom.js",
       "examples/showcase/examples/example.css",
-      "examples/showcase/examples/flowcharts/flowcharts.css",
-      "examples/showcase/examples/flowcharts/flowcharts.js",
-      "examples/showcase/examples/flowcharts/index.html",
+      "examples/showcase/examples/example.js",
+      "examples/showcase/examples/flowcharts/board.js",
       "examples/showcase/examples/runtime/create-example-shell.js",
-      "examples/showcase/examples/search-scan/index.html",
-      "examples/showcase/films/index.html",
-      "examples/showcase/films/viewer.js",
       "examples/showcase/index.html",
+      "examples/showcase/showcase-model.js",
+      "examples/showcase/showcase.css",
+      "examples/showcase/showcase.js",
+      "examples/showcase/vault/gpu.js",
+      "examples/showcase/vault/index.html",
+      "examples/showcase/vault/stage.js",
+      "examples/showcase/vault/vault.css",
+      "examples/showcase/vault/vault.js",
+      "examples/showcase/vault/views.js",
       "scripts/browser/verify-films.py",
+      "scripts/browser/verify-vaults.py",
+      "scripts/build-three-vault.mjs",
       "scripts/run-tests.mjs",
-      "scripts/showcase-server.mjs",
-      "tests/tooling/pages-build.test.mjs"
+      "source/core/GraphController.ts",
+      "tests/product/three-adapter.test.ts"
     ],
     "proof": [
       "pnpm run check",
@@ -1449,7 +1538,7 @@
       "node scripts/build-three-vault.mjs <reviewed-pack> --check"
     ],
     "checks": [
-      "Public file and media inventory, disclosure checks, product and tooling tests, documentation links, 23 original Chromium routes, 26 Vault views with local files and the 921-page Three.js example on desktop WebGPU and touch-emulated WebGL2, browser file inputs, Canvas fallback, cancellation and recovery. Focused WebGL2 checks in Chromium, Firefox and WebKit covered pinning, Markdown, search and the mobile motherboard layout."
+      "Public inventory, media and disclosure checks, product and tooling tests, documentation links, deterministic Three.js indexes and batched renderer style refresh. Chromium covered the original routes, 26 Vault presets, keyboard and touch selection, palette changes, member links, local imports, Motherboard hardware pixels, Canvas fallback and changes of scene."
     ]
   },
   "findings_count": 0,
@@ -1459,7 +1548,7 @@
   "limitations": [
     "Bounded pattern checks cannot exclude all private information. No independent human review is claimed.",
     "Original media approvals are retained only for matching files.",
-    "Browser checks used Chromium, Firefox and WebKit. Touch and viewport checks used emulation.",
+    "Vault style checks used Chromium. Touch and viewport checks used emulation.",
     "No hosted deployment or registry publication is implied. The manifest excludes itself and listed generated roots."
   ]
 }

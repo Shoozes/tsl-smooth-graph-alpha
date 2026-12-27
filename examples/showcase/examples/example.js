@@ -9,9 +9,12 @@ import {
   flowWalkLinkIds,
   flowWalkNodeIds,
   metallicNodeSurface,
-  nodeColor,
-  warmStateTheme
+  paletteColor,
+  paletteNodeColor,
+  paletteState
 } from '../showcase-model.js';
+import { mountTheme } from '../../theme/picker.js';
+import { paletteLinear } from '../../theme/palettes.js';
 import { showcaseCatalog, showcaseExamples } from './manifest.js';
 import {
   add,
@@ -52,6 +55,7 @@ let linkRecords = new Map();
 let selectedNodeId;
 let layoutRunning = kind !== 'flow';
 let warmTheme = false;
+let activeTheme;
 let reducedMotion = initialReducedMotion();
 let surface = {
   ...metallicNodeSurface,
@@ -108,6 +112,53 @@ const inspectorFields = Object.fromEntries([...document.querySelectorAll('[data-
 const statusController = createStatusController(status);
 const fpsTelemetry = createFpsTelemetry(telemetry.fps);
 
+const linear = paletteLinear(THREE);
+const setTheme = mountTheme(root.querySelector('[data-theme-mount]'), theme => {
+  activeTheme = theme;
+  warmTheme = theme.id === 'ember';
+  const button = document.querySelector('[data-action="theme"]');
+  if (button) {
+    button.dataset.active = String(warmTheme);
+    button.setAttribute('aria-pressed', String(warmTheme));
+  }
+  if (graph) applyTheme();
+});
+
+function themedNodeColor(node) {
+  const color = paletteNodeColor(node, activeTheme);
+  return activeTheme.id === 'aurora' ? color : linear(color);
+}
+
+function themedLinkColor(link) {
+  const color = link.data?.color;
+  if (kind === 'flow') {
+    const flowColor = flowLinkColor(link);
+    return activeTheme.id === 'aurora' ? flowColor : linear(flowColor);
+  }
+  if (activeTheme.id === 'aurora') return typeof color === 'number' ? color : 0x365378;
+  return linear(typeof color === 'number' ? paletteColor(color, activeTheme) : activeTheme.link);
+}
+
+function applyTheme() {
+  graph.setNodeStyle({ color: themedNodeColor });
+  graph.setLinkStyle({ color: themedLinkColor });
+  graph.setStateTheme(kind === 'flow' && activeTheme.id === 'aurora' ? flowStateTheme : paletteState(activeTheme, linear, kind === 'flow'));
+  surface = {
+    ...surface,
+    selectionEffect: { ...surface.selectionEffect, color: activeTheme.id === 'aurora' ? metallicNodeSurface.selectionEffect.color : linear(activeTheme.selected) }
+  };
+  graph.setNodeSurface(surface);
+  if (kind === 'flow') {
+    linkFlow = {
+      ...linkFlow,
+      color: activeTheme.id === 'aurora' ? 0xb8fbff : linear(activeTheme.accent),
+      nodeReaction: { ...linkFlow.nodeReaction, color: activeTheme.id === 'aurora' ? 0x8ff8ff : linear(activeTheme.selected) }
+    };
+    graph.setLinkFlow({ ...linkFlow, enabled: flowRunning && !reducedMotion });
+  }
+  graph.render();
+}
+
 window.__forcegraphProof = { schema: 'forcegraph_example_browser_fixture_v1', status: 'running', done: false };
 void start();
 
@@ -144,11 +195,11 @@ async function start() {
       },
       nodes: {
         radius: (node) => nodeRadius(node.id) * (nodeMotion?.scale(node.id) ?? 1),
-        color: nodeColor
+        color: themedNodeColor
       },
       links: {
         width: kind === 'scale' ? 0.48 : kind === 'flow' ? flowLinkWidth : 0.72,
-        color: kind === 'flow' ? flowLinkColor : (link) => link.data && typeof link.data === 'object' && typeof link.data.color === 'number' ? link.data.color : 0x365378,
+        color: themedLinkColor,
         opacity: kind === 'scale' ? 0.18 : kind === 'flow' ? 0.76 : 0.28
       },
       interaction: { hover: true, selection: 'single', dragNodes: { enabled: true, releaseBehavior: 'keep-pinned' } }
@@ -370,8 +421,7 @@ async function resetData() {
     await dynamicController.addOne();
     dynamicController.resume();
   }
-  graph.setStateTheme(kind === 'flow' ? flowStateTheme : warmTheme ? warmStateTheme : coolStateTheme);
-  if (kind === 'flow') graph.setLinkFlow({ ...linkFlow, enabled: flowRunning && !reducedMotion });
+  applyTheme();
   if (layoutRunning) graph.restartLayout();
   selectedNodeId = 'core';
   graph.setSelection(['core']);
@@ -819,6 +869,10 @@ function flowLinkWidth(link) {
 }
 
 function flowLinkColor(link) {
+  if (activeTheme.id !== 'aurora') {
+    return ({ active: activeTheme.accent, visited: activeTheme.selected, route: activeTheme.nodes[1], idle: activeTheme.link })[link.data?.walk]
+      ?? paletteColor(typeof link.data?.color === 'number' ? link.data.color : 0x1b2a49, activeTheme);
+  }
   return ({ active: 0xb8fbff, visited: 0x4fe2c5, route: 0x315f70, idle: 0x1b2a49 })[link.data?.walk]
     ?? (typeof link.data?.color === 'number' ? link.data.color : 0x1b2a49);
 }
@@ -840,11 +894,7 @@ function toggleLayout() {
 }
 
 function toggleTheme() {
-  warmTheme = !warmTheme;
-  graph.setStateTheme(warmTheme ? warmStateTheme : coolStateTheme);
-  const button = document.querySelector('[data-action="theme"]');
-  if (button) button.dataset.active = String(warmTheme);
-  graph.render();
+  setTheme(warmTheme ? 'aurora' : 'ember');
 }
 
 function selectNode(nodeId, focus) {
@@ -1312,7 +1362,7 @@ function initialReducedMotion() {
 }
 
 function focusedNodeRadius(nodeId) {
-  const theme = warmTheme ? warmStateTheme : coolStateTheme;
+  const theme = kind === 'flow' && activeTheme.id === 'aurora' ? flowStateTheme : paletteState(activeTheme, linear, kind === 'flow');
   return nodeRadius(nodeId) * (theme.selected.scale ?? 1) * (theme.focused.scale ?? 1);
 }
 

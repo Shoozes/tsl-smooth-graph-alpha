@@ -133,9 +133,22 @@ contact-sheet, timestamp, reconstruction, and verification lessons behind it.
 manifest through search, focus, and camera replay. Both examples retain the
 Vector Relay presentation.
 
+## Switch themes
+
+Open the three-color button in the graph playground, the examples from Basic through Dynamic, or any Vault view. Pick **Aurora**, **Ember**, **Iris** or **Daylight**. A switch keeps the camera and selection in place. The **Warm theme** shortcut toggles Ember and Aurora. Bloom keeps a dark graph background so the glow remains visible.
+
+The browser remembers the palette name when storage is available. The URL also records your choice, so you can open a link with `?theme=daylight` or add `&theme=iris` to the Three.js example. A link takes precedence over a saved preference. Local file contents stay in the browser.
+
 ## Explore your own vault
 
-**[Try the Three.js documentation vault](https://shoozes.github.io/tsl-smooth-graph-alpha/showcase/vault/index.html?example=three)** without choosing files. Start at Mesh, follow its links to Object3D and WebGPURenderer, or jump to the TSL guide. **View on GitHub** opens the original page at the pinned revision. Switch views to keep exploring the same graph.
+**[Try the Three.js documentation vault](https://shoozes.github.io/tsl-smooth-graph-alpha/showcase/vault/index.html?example=three)** without choosing files. Scroll, pinch or use **−** and **+** to change levels. Drag to orbit in 3D. Use **Fit** to recenter and **Escape** on the graph to go up one level.
+
+- **Topics** groups 921 pages into 55 topics. Select a topic to open its pages.
+- **Map** shows the documentation in the current demo preset. Start at Mesh, follow a reference or switch views.
+- **Classes** isolates one topic. Select a class to see its declared members.
+- **Members** distinguishes methods and properties by color. The legend follows the selected theme. Select one to read its signature. Follow the base class to explore inherited behavior.
+
+Try searching for `Mesh.raycast` or `Object3D.position` from any level. Copy the URL to reopen a member. **View on GitHub** opens the original page at the pinned revision.
 
 Run `pnpm run showcase` and open the **Vault** URL, or choose **Vault** in
 any demo. Pick a folder, select Markdown notes, or load graph JSON. Use the

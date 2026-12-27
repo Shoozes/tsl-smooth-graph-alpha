@@ -3,12 +3,14 @@ import * as TSL from 'three/tsl';
 import { createForceGraph3D, createThreePlatform, NodeFlags } from '../dist/index.js';
 import { planPerspectiveCameraFocus, planPerspectiveCameraFrame, sampleCameraPoseTween } from '../dist/camera/index.js';
 import {
-  coolStateTheme,
   datasets,
   metallicNodeSurface,
-  nodeColor,
-  warmStateTheme
+  paletteColor,
+  paletteNodeColor,
+  paletteState
 } from './showcase-model.js';
+import { mountTheme } from '../theme/picker.js';
+import { hex, paletteLinear } from '../theme/palettes.js';
 import { showcaseExamples } from './examples/manifest.js';
 import { createNodeSpawnMotion, parentRelativePosition } from './examples/runtime/node-spawn-motion.js';
 import { createResponsiveFramer } from './examples/runtime/responsive-framing.js';
@@ -21,23 +23,23 @@ if (gallery) {
         '<canvas width="600" height="276" aria-hidden="true"></canvas>'}
       <span>${example.index}</span><strong>${example.title}</strong><small>${example.summary}</small>
     </a>`).join('');
-  Array.from(gallery.children).forEach((card, i) => {
-    const preview = card.querySelector('canvas');
-    if (preview) drawExample(preview, showcaseExamples[i]);
-  });
 }
 
 // Small static projections share the demo seeds and avoid a WebGL context per preview.
-function drawExample(preview, { slug, dataset }) {
+function drawExample(preview, { slug, dataset }, theme) {
   const ctx = preview.getContext('2d');
   if (!ctx) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, preview.width, preview.height);
+  ctx.shadowBlur = 0;
   ctx.translate(preview.width / 2, preview.height / 2);
   if (slug === 'flowcharts') {
-    drawFlowchartPreview(ctx);
+    drawFlowchartPreview(ctx, theme);
     return;
   }
   if (slug === 'materials') {
-    for (const [x, color] of [[-130, '#72dfb8'], [0, '#a686fe'], [130, '#ff9462']]) {
+    for (const [x, original] of [[-130, '#72dfb8'], [0, '#a686fe'], [130, '#ff9462']]) {
+      const color = hex(paletteColor(parseInt(original.slice(1), 16), theme));
       const surface = ctx.createRadialGradient(x - 18, -25, 1, x, 0, 55);
       surface.addColorStop(0, '#fff');
       surface.addColorStop(.32, color);
@@ -65,12 +67,12 @@ function drawExample(preview, { slug, dataset }) {
     ctx.lineTo(...projected.get(edge.target));
   }
   ctx.lineWidth = nodes.length > 50 ? 1 : 2;
-  ctx.strokeStyle = nodes.length > 500 ? '#bdd7ff0a' : '#d1dcff66';
+  ctx.strokeStyle = hex(theme.link) + (nodes.length > 500 ? '24' : 'a0');
   ctx.stroke();
   if (slug === 'bloom') ctx.shadowBlur = 24;
   for (const node of nodes) {
     const [x, y] = projected.get(node.id);
-    const color = '#' + nodeColor(node).toString(16).padStart(6, '0');
+    const color = hex(paletteNodeColor(node, theme));
     const r = node.id === 'core' ? 14 : nodes.length > 500 ? 2.8 : nodes.length > 50 ? 5 : 8;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -78,7 +80,7 @@ function drawExample(preview, { slug, dataset }) {
     ctx.fillStyle = color;
     ctx.fill();
   }
-  ctx.strokeStyle = '#ff9564';
+  ctx.strokeStyle = hex(theme.selected);
   ctx.lineWidth = 3;
   if (slug === 'expandable' || slug === 'dynamic') {
     for (let i = 0; i < (slug === 'dynamic' ? 18 : 6); i++) {
@@ -87,11 +89,11 @@ function drawExample(preview, { slug, dataset }) {
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(x, y);
-      ctx.strokeStyle = '#ff956478';
+      ctx.strokeStyle = hex(theme.selected) + '78';
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(x, y, 8, 0, Math.PI * 2);
-      ctx.fillStyle = i < 6 ? '#ff9564' : '#c1a2f3';
+      ctx.fillStyle = hex(i < 6 ? theme.selected : theme.nodes[1]);
       ctx.fill();
     }
   } else if (slug === 'pinned') {
@@ -101,10 +103,11 @@ function drawExample(preview, { slug, dataset }) {
   }
 }
 
-function drawFlowchartPreview(ctx) {
-  const orange = '#ff9257';
-  const violet = '#b39aff';
-  const teal = '#60dbc9';
+function drawFlowchartPreview(ctx, theme) {
+  const color = value => hex(paletteColor(parseInt(value.slice(1), 16), theme));
+  const orange = color('#ff9257');
+  const violet = color('#b39aff');
+  const teal = color('#60dbc9');
   ctx.save();
   ctx.fillStyle = '#8796ad30';
   for (let x = -280; x <= 280; x += 20) {
@@ -212,6 +215,7 @@ let activeDataset = 'basic';
 let focused = false;
 let focusedNodeId = 'core';
 let warmTheme = false;
+let activeTheme;
 let metallicSurface = true;
 let layoutRunning = true;
 let activeNodeIds = [];
@@ -222,6 +226,23 @@ let cameraTweenDestination;
 let nodeMotion;
 let metricsTimer;
 let responsiveFramer;
+
+const linear = paletteLinear(THREE);
+function nodeColor(node) {
+  const color = paletteNodeColor(node, activeTheme);
+  return activeTheme.id === 'aurora' ? color : linear(color);
+}
+
+const setTheme = mountTheme(document.querySelector('[data-theme-mount]'), theme => {
+  activeTheme = theme;
+  warmTheme = theme.id === 'ember';
+  themeButton.setAttribute('aria-pressed', String(warmTheme));
+  if (graph) applyTheme();
+  if (gallery) Array.from(gallery.children).forEach((card, i) => {
+    const preview = card.querySelector('canvas');
+    if (preview) drawExample(preview, showcaseExamples[i], theme);
+  });
+});
 
 const cameraMotion = Object.freeze({
   durationMs: 760,
@@ -252,7 +273,7 @@ async function start() {
       },
       layout: { backend: 'local', autoStart: true, seed: 20260822, minimumNodeDistance: 12, separationStrength: 0.72, separationIterations: 2, topologyReheatAlpha: 0.35, alphaDecay: 0.025, alphaMinimum: 0.002 },
       nodes: { radius: (node) => (node.id === 'core' ? 11 : 6) * (nodeMotion?.scale(node.id) ?? 1), color: nodeColor },
-      links: { opacity: 0.56 },
+      links: { opacity: 0.56, color: linear(activeTheme.link) },
       interaction: { hover: true, selection: 'single', dragNodes: { enabled: true, releaseBehavior: 'keep-pinned' } }
     });
     nodeMotion = createNodeSpawnMotion({
@@ -280,7 +301,6 @@ async function start() {
       isFocused: () => focused,
       frame: ({ animate }) => restoreCameraOverview({ animate })
     });
-    applyTheme();
     bindControls();
     window.__forcegraphShowcaseExercise = exerciseShowcase;
     if (metricsTimer === undefined) metricsTimer = window.setInterval(updateMetrics, 300);
@@ -340,9 +360,7 @@ function bindControls() {
     setStatus('Restoring overview', 'ready');
   });
   themeButton.addEventListener('click', () => {
-    warmTheme = !warmTheme;
-    themeButton.setAttribute('aria-pressed', String(warmTheme));
-    applyTheme();
+    setTheme(warmTheme ? 'aurora' : 'ember');
     updateMetrics();
   });
   surfaceButton.addEventListener('click', () => {
@@ -362,7 +380,7 @@ function bindControls() {
   expandButton.addEventListener('click', () => {
     const source = focused ? focusedNodeId : 'core';
     const id = `branch-${++expansionCount}`;
-    const color = warmTheme ? 0xffbd70 : 0x78c9ff;
+    const color = 0x78c9ff;
     graph.applyPatch({
       nodes: { upsert: [{ id, data: { color }, initialPosition: parentRelativePosition(graph.getNodePosition(source), source, id, { distance: 2.4, seed: 20260822 }) }] },
       links: { upsert: [{ id: `link-${id}`, source, target: id }] }
@@ -431,12 +449,18 @@ function clearFocus(restoreOverview = true) {
 }
 
 function applyTheme() {
-  graph.setStateTheme(warmTheme ? warmStateTheme : coolStateTheme);
-  graph.render();
+  graph.setNodeStyle({ color: nodeColor });
+  graph.setLinkStyle({ color: linear(activeTheme.link) });
+  graph.setStateTheme(paletteState(activeTheme, linear));
+  applySurface();
 }
 
 function applySurface() {
-  graph.setNodeSurface(metallicSurface ? metallicNodeSurface : { profile: 'flat' });
+  graph.setNodeSurface({
+    ...metallicNodeSurface,
+    profile: metallicSurface ? 'metallic' : 'flat',
+    selectionEffect: { ...metallicNodeSurface.selectionEffect, color: linear(activeTheme.selected) }
+  });
   graph.render();
 }
 
@@ -551,7 +575,7 @@ async function exerciseShowcase() {
   focusButton.click();
   const cameraTweenScheduled = cameraTweenFrame !== undefined;
   const cameraTweenSettled = settleCameraTweenImmediately();
-  themeButton.click();
+  setTheme('ember', { persist: false });
   surfaceButton.click();
   const flatSurfaceSelected = !metallicSurface;
   surfaceButton.click();

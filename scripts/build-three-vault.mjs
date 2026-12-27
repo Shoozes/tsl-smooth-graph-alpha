@@ -1,49 +1,101 @@
 // The reviewed pack is optional. Pages and the showcase ship the checked-in index.
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readVault } from '../examples/showcase/vault/import.js';
 
-const [input, flag] = process.argv.slice(2);
-if (!input || (flag && flag !== '--check')) throw new Error('Use node scripts/build-three-vault.mjs <threejs-docs.pack.json> [--check]');
-const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const bytes = await readFile(input);
-if (hash(bytes) !== '226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c') {
-  throw new Error('Expected the reviewed Three.js documentation pack.');
+// Only headings in member sections describe declarations. Constructors, events,
+// type definitions and headings inside code fences have different semantics.
+export function declaredMembers(markdown) {
+  const result = [];
+  const seen = new Set();
+  let section = '', fence = '';
+  for (const line of markdown.split(/\r?\n/)) {
+    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (fence) {
+      if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length &&
+          !line.slice(marker[0].length).trim()) fence = '';
+      continue;
+    }
+    if (marker) { fence = marker[1]; continue; }
+    const heading = line.match(/^## ([^#].*?)\s*$/);
+    if (heading) { section = heading[1]; continue; }
+    if (!['Properties', 'Methods', 'Static Methods'].includes(section)) continue;
+    const member = line.match(/^### \.([A-Za-z_$][\w$]*)(.*)$/);
+    if (!member || !/^(?:\s*\(|\s*:|\s*$)/.test(member[2])) continue;
+    const [, name, rest] = member;
+    const kind = /^\s*\(/.test(rest) ? 'method'
+      : /^\s*:/.test(rest) ? 'property' : section === 'Properties' ? 'property' : 'method';
+    const signature = (section === 'Static Methods' ? 'static ' : '') + ('.' + name + rest).trim().replace(/\s+/g, ' ');
+    const tuple = [kind, name, signature];
+    const key = JSON.stringify(tuple);
+    if (!seen.has(key)) { seen.add(key); result.push(tuple); }
+  }
+  return result;
 }
-const { manifest, documents } = JSON.parse(bytes);
-const { repository, commit, license } = manifest.upstream;
-if (repository !== 'https://github.com/mrdoob/three.js' || license !== 'MIT') throw new Error('Unexpected upstream.');
-const paths = new Map(documents.map(({ path }, i) => [path, i]));
-const files = documents.map(({ path, content, metadata }) => {
-  if (hash(content) !== metadata.content_sha256) throw new Error('Content mismatch for ' + path);
-  return { webkitRelativePath: path, size: Buffer.byteLength(content), text: async () => content };
-});
-const vault = await readVault(files, 'markdown');
-const ids = new Map(vault.nodes.filter(n => n.data.kind === 'note').map(n => [n.id, paths.get(n.data.path)]));
-const refs = documents.map(() => new Set());
-for (const { source, target, data } of vault.links) {
-  if (data.kind === 'reference' && source !== target) refs[ids.get(source)].add(ids.get(target));
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
+
+async function main() {
+  const [input, flag] = process.argv.slice(2);
+  if (!input || (flag && flag !== '--check')) throw new Error('Use node scripts/build-three-vault.mjs <threejs-docs.pack.json> [--check]');
+  const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+  const bytes = await readFile(input);
+  if (hash(bytes) !== '226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c') {
+    throw new Error('Expected the reviewed Three.js documentation pack.');
+  }
+  const { manifest, documents } = JSON.parse(bytes);
+  const { repository, commit, license } = manifest.upstream;
+  if (repository !== 'https://github.com/mrdoob/three.js' || license !== 'MIT') throw new Error('Unexpected upstream.');
+  const paths = new Map(documents.map(({ path }, i) => [path, i]));
+  const files = documents.map(({ path, content, metadata }) => {
+    if (hash(content) !== metadata.content_sha256) throw new Error('Content mismatch for ' + path);
+    return { webkitRelativePath: path, size: Buffer.byteLength(content), text: async () => content };
+  });
+  const vault = await readVault(files, 'markdown');
+  const ids = new Map(vault.nodes.filter(n => n.data.kind === 'note').map(n => [n.id, paths.get(n.data.path)]));
+  const refs = documents.map(() => new Set());
+  for (const { source, target, data } of vault.links) {
+    if (data.kind === 'reference' && source !== target) refs[ids.get(source)].add(ids.get(target));
+  }
+  const rows = documents.map(({ path, metadata, content }, i) => {
+    const [section, sub] = path.split('/');
+    const source = content.match(/^## Source\s+\[([^\]]+)\]/m)?.[1];
+    const group = section === 'api' ? source?.split('/')[source.startsWith('src/') ? 1 : 2] || 'overview'
+      : section === 'tsl' ? sub : 'manual';
+    const base = content.match(/^\*Inheritance:.*?([\w$]+)\s+→\*/m)?.[1];
+    const parent = paths.get('api/' + base + '.md');
+    if (parent !== undefined) refs[i].delete(parent);
+    return [path, metadata.title, files[i].size, group, metadata.original_path, parent ?? null, [...refs[i]]];
+  });
+  const output = [
+    '// Generated by scripts/build-three-vault.mjs from Three.js documentation. MIT, see docs/licenses/three-MIT.txt.',
+    "export const revision = '" + commit + "';",
+    '// Vault path, title, UTF-8 bytes, topic, upstream path, base class, linked documents.',
+    'export const pages = [',
+    rows.map(row => '  ' + JSON.stringify(row)).join(',\n'),
+    '];', ''
+  ].join('\n');
+  const destination = new URL('../examples/showcase/vault/three-index.js', import.meta.url);
+  if (flag === '--check') {
+    if (await readFile(destination, 'utf8') !== output) throw new Error('Three.js vault index is out of date.');
+  } else await writeFile(destination, output);
+  const memberRows = documents.filter(d => d.path.startsWith('api/'))
+    .map(({ path, content }) => [path, declaredMembers(content)])
+    .filter(([, entries]) => entries.length);
+  const memberOutput = [
+    '// Generated by scripts/build-three-vault.mjs from Three.js documentation. MIT, see docs/licenses/three-MIT.txt.',
+    '// Declared member kind, name and signature, grouped by API page.',
+    'export const members = {',
+    memberRows.map(([path, entries]) => '  ' + JSON.stringify(path) + ': ' + JSON.stringify(entries)).join(',\n'),
+    '};', ''
+  ].join('\n');
+  const memberDestination = new URL('../examples/showcase/vault/three-members.js', import.meta.url);
+  if (flag === '--check') {
+    if (await readFile(memberDestination, 'utf8') !== memberOutput) throw new Error('Three.js member index is out of date.');
+  } else await writeFile(memberDestination, memberOutput);
+  console.log(memberRows.length, 'API pages,', memberRows.reduce((n, [, entries]) => n + entries.length, 0),
+    'members,', Buffer.byteLength(memberOutput), 'bytes,', hash(memberOutput));
+  console.log(rows.length, 'documents,', refs.reduce((n, s) => n + s.size, 0), 'references,', rows.filter(row => row[5] !== null).length, 'base classes,', hash(output));
 }
-const rows = documents.map(({ path, metadata, content }, i) => {
-  const [section, sub] = path.split('/');
-  const source = content.match(/^## Source\s+\[([^\]]+)\]/m)?.[1];
-  const group = section === 'api' ? source?.split('/')[source.startsWith('src/') ? 1 : 2] || 'overview'
-    : section === 'tsl' ? sub : 'manual';
-  const base = content.match(/^\*Inheritance:.*?([\w$]+)\s+→\*/m)?.[1];
-  const parent = paths.get('api/' + base + '.md');
-  if (parent !== undefined) refs[i].delete(parent);
-  return [path, metadata.title, files[i].size, group, metadata.original_path, parent ?? null, [...refs[i]]];
-});
-const output = [
-  '// Generated by scripts/build-three-vault.mjs from Three.js documentation. MIT, see docs/licenses/three-MIT.txt.',
-  "export const revision = '" + commit + "';",
-  '// Vault path, title, UTF-8 bytes, topic, upstream path, base class, linked documents.',
-  'export const pages = [',
-  rows.map(row => '  ' + JSON.stringify(row)).join(',\n'),
-  '];', ''
-].join('\n');
-const destination = new URL('../examples/showcase/vault/three-index.js', import.meta.url);
-if (flag === '--check') {
-  if (await readFile(destination, 'utf8') !== output) throw new Error('Three.js vault index is out of date.');
-} else await writeFile(destination, output);
-console.log(rows.length, 'documents,', refs.reduce((n, s) => n + s.size, 0), 'references,', rows.filter(row => row[5] !== null).length, 'base classes,', hash(output));

@@ -21,14 +21,6 @@ export const coolStateTheme = Object.freeze({
   incidentLinks: { dimmed: { color: 0x07101d, colorMix: 0.72, scale: 0.38 } }
 });
 
-export const warmStateTheme = Object.freeze({
-  hovered: { color: 0xffe5aa, colorMix: 0.72, scale: 1.35 },
-  selected: { color: 0xd7c8f7, colorMix: 0.74, scale: 1 },
-  focused: { color: 0xffd390, colorMix: 0.52, scale: 1.55 },
-  dimmed: { color: 0x160f0a, colorMix: 0.78, scale: 0.72 },
-  incidentLinks: { dimmed: { color: 0x160f0a, colorMix: 0.72, scale: 0.38 } }
-});
-
 export const datasets = Object.freeze({
   basic: basicTreeData,
   clusters: clusteredData,
@@ -90,6 +82,51 @@ export function nodeColor(node) {
   const data = node.data;
   if (data && typeof data === 'object' && typeof data.color === 'number') return data.color;
   return node.id === 'core' ? 0x32c8ff : 0x7184ff;
+}
+
+// Preserve the shade and community hue of the source data when applying a palette.
+const sourceHues = [0x2e9cff, 0x745ff4, 0x35c790, 0xee9748, 0x32c8ff, 0xd65da8, 0x607dbd, 0xd95455]
+  .map(colorHue);
+
+function colorHue(color) {
+  const r = (color >> 16) & 255, g = (color >> 8) & 255, b = color & 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), delta = max - min;
+  if (!delta) return 0;
+  const h = max === r ? (g - b) / delta : max === g ? 2 + (b - r) / delta : 4 + (r - g) / delta;
+  return (h * 60 + 360) % 360;
+}
+
+export function paletteColor(color, theme) {
+  if (theme.id === 'aurora') return color;
+  const hue = colorHue(color);
+  let nearest = 0, distance = Infinity;
+  sourceHues.forEach((source, i) => {
+    const d = Math.abs(source - hue), circular = Math.min(d, 360 - d);
+    if (circular < distance) { distance = circular; nearest = i; }
+  });
+  const replacement = theme.nodes[nearest];
+  const brightness = Math.max((color >> 16) & 255, (color >> 8) & 255, color & 255);
+  const scale = Math.min(1, Math.max(0.65, brightness / 224));
+  return [16, 8, 0].reduce((result, shift) =>
+    result | (Math.round(((replacement >> shift) & 255) * scale) << shift), 0);
+}
+
+export function paletteNodeColor(node, theme) {
+  if (node.id === 'core' && theme.id !== 'aurora') return theme.accent;
+  return paletteColor(nodeColor(node), theme);
+}
+
+export function paletteState(theme, linear, flow = false) {
+  if (theme.id === 'aurora') return coolStateTheme;
+  const dim = linear(theme.backdrop);
+  const accent = linear(theme.accent);
+  return {
+    hovered: { color: accent, colorMix: .72, scale: flow ? 1.18 : 1.35 },
+    selected: { color: linear(theme.selected), colorMix: .74, scale: 1 },
+    focused: { color: accent, colorMix: flow ? .12 : .52, scale: flow ? 1 : 1.55 },
+    dimmed: { color: dim, colorMix: .78, scale: .72 },
+    incidentLinks: { dimmed: { color: dim, colorMix: .72, scale: .38 } }
+  };
 }
 
 export function basicTreeData() {

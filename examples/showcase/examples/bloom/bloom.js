@@ -8,8 +8,12 @@ import {
   coolStateTheme,
   datasets,
   metallicNodeSurface,
-  nodeColor
+  nodeColor,
+  paletteNodeColor,
+  paletteState
 } from '../../showcase-model.js';
+import { mountTheme } from '../../../theme/picker.js';
+import { paletteLinear } from '../../../theme/palettes.js';
 import { exampleRail, observeExampleLayout } from '../runtime/create-example-shell.js';
 import { showcaseExamples } from '../manifest.js';
 
@@ -34,6 +38,8 @@ let previousTime = performance.now();
 let disposed = false;
 let frameCount = 0;
 let fpsStartedAt = performance.now();
+let activeTheme;
+const linear = paletteLinear(THREE);
 const markBloomManual = () => { bloomCameraPristine = false; };
 
 document.body.dataset.uiTheme = 'vector-relay';
@@ -44,6 +50,7 @@ root.innerHTML = `
       <output class="telemetry-chip" data-metric="backend">Starting</output>
       <output class="telemetry-chip" data-metric="fps">-- FPS</output>
       <output class="telemetry-chip telemetry-detail" data-metric="draws">2 graph draws + bloom</output>
+      <span data-theme-mount></span>
     </header>
     <section class="graph-stage" aria-label="Bloom post-processing graph">
       <canvas id="graph" tabindex="0" aria-label="Interactive force graph with a host-owned bloom render pipeline."></canvas>
@@ -77,6 +84,40 @@ root.innerHTML = `
 const canvas = document.querySelector('#graph');
 const status = document.querySelector('#runtime-status');
 const telemetry = Object.fromEntries([...document.querySelectorAll('[data-metric]')].map((element) => [element.dataset.metric, element]));
+mountTheme(root.querySelector('[data-theme-mount]'), theme => {
+  activeTheme = theme;
+  if (graph) applyTheme();
+});
+
+function themeNodeColor(node) {
+  if (activeTheme.id === 'aurora') return nodeColor(node);
+  const color = paletteNodeColor(node, activeTheme);
+  // Daylight's deep inks need brighter highlights on the dark bloom pass.
+  return activeTheme.light ? color : linear(color);
+}
+
+function themeLinkColor(link) {
+  if (activeTheme.id !== 'aurora') return linear(activeTheme.link);
+  return typeof link.data?.color === 'number' ? link.data.color : 0x365378;
+}
+
+function applyTheme() {
+  const original = activeTheme.id === 'aurora';
+  graph.setStateTheme(paletteState(activeTheme, linear));
+  graph.setNodeStyle({ color: themeNodeColor });
+  graph.setLinkStyle({ color: themeLinkColor });
+  graph.setNodeSurface({
+    ...metallicNodeSurface,
+    emissive: 0.24,
+    selectionEffect: {
+      ...metallicNodeSurface.selectionEffect,
+      enabled: effectsEnabled,
+      color: original ? metallicNodeSurface.selectionEffect.color : linear(activeTheme.selected)
+    }
+  });
+  // Keep the post pass dark enough to preserve the luminous edges in Daylight.
+  renderer.setClearColor(original ? 0x02040c : activeTheme.light ? 0x142838 : activeTheme.backdrop, 1);
+}
 window.__forcegraphProof = { schema: 'forcegraph_example_browser_fixture_v1', status: 'running', done: false };
 void start();
 
@@ -86,7 +127,7 @@ async function start() {
     const forceWebGL = new URLSearchParams(location.search).get('backend') === 'webgl2';
     renderer = new THREE.WebGPURenderer({ canvas, antialias: true, alpha: false, forceWebGL });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.setClearColor(0x02040c, 1);
+    renderer.setClearColor(activeTheme.id === 'aurora' ? 0x02040c : activeTheme.light ? 0x142838 : activeTheme.backdrop, 1);
     await renderer.init();
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100_000);
@@ -111,10 +152,11 @@ async function start() {
       },
       layout: { seed: 184, alphaDecay: 0.055, velocityDecay: 0.33, linkDistance: 16, linkStrength: 0.28, chargeStrength: -28, centerStrength: 0.05 },
       stateTheme: coolStateTheme,
-      nodes: { radius: (node) => node.id === 'core' ? 2.1 : 1.65, color: nodeColor },
-      links: { width: 0.8, color: (link) => typeof link.data?.color === 'number' ? link.data.color : 0x365378, opacity: 0.34 },
+      nodes: { radius: (node) => node.id === 'core' ? 2.1 : 1.65, color: themeNodeColor },
+      links: { width: 0.8, color: themeLinkColor, opacity: 0.34 },
       interaction: { hover: true, selection: 'single', dragNodes: { enabled: true, releaseBehavior: 'keep-pinned' } }
     });
+    applyTheme();
     graph.setData(datasets.observatory());
     graph.setSelection(['core']);
     graph.on('node-click', ({ nodeId }) => graph.setSelection([nodeId]));
@@ -222,7 +264,7 @@ function toggleBloom() {
 
 function toggleEffects() {
   effectsEnabled = !effectsEnabled;
-  graph.setNodeSurface({ selectionEffect: { enabled: effectsEnabled } });
+  applyTheme();
   const button = document.querySelector('[data-action="effects"]');
   if (button) {
     button.textContent = effectsEnabled ? 'Selection glow on' : 'Selection glow off';

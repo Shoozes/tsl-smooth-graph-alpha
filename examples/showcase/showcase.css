@@ -1,4 +1,5 @@
 @import url("../theme/vector-relay.css");
+@import url("../theme/picker.css");
 :root {
   color-scheme: dark;
   --page: #0c0c0e;
@@ -89,4 +90,24 @@ summary::-webkit-details-marker { display: none; }
 @media (forced-colors: active) {
   button[aria-pressed="true"] { color: HighlightText; background: Highlight; }
   .example-card, .stage, .control-dock { border-color: CanvasText; }
+}
+
+/* Shared palette values also cover the graph stage and its controls. */
+:root[data-palette] {
+  --page: var(--theme-bg);
+  --surface: var(--theme-panel);
+  --paper: var(--theme-text);
+  --muted: var(--theme-muted);
+  --line: var(--theme-border);
+  --accent: var(--theme-accent);
+}
+:root[data-palette] #graph { background: var(--theme-backdrop); }
+:root[data-palette] button[aria-pressed="true"] { color: var(--theme-on-accent); }
+:root[data-palette] .example-card :is(canvas, img) { background-color: var(--theme-panel); border-color: var(--theme-border); }
+.site-nav [data-theme-mount] { flex: 0 0 auto; }
+:root[data-palette] .theme-trigger { min-height: 44px; }
+@media (max-width: 650px) {
+  .site-nav { justify-content: space-between; }
+  .site-nav > div { order: 2; }
+  .site-nav [data-theme-mount] { order: 1; }
 }

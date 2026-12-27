@@ -295,6 +295,18 @@ test('TSL state themes apply public selection and hidden flags through owned att
   graph.render();
   assert.equal(radius.array[0], 1);
   assert.equal(state.array[0], NodeFlags.Visible | NodeFlags.Hidden);
+
+  // A palette switch can batch base colors and interaction uniforms in one frame.
+  graph.setNodeStyle({ color: 0xff0000 });
+  graph.setLinkStyle({ color: 0x0000ff });
+  graph.setStateTheme({ selected: { color: 0x00ff00, colorMix: 1 } });
+  graph.render();
+  const [links, nodes] = (graph.object3D as THREE.Object3D).children as THREE.Mesh[];
+  const nodeColor = nodes!.geometry.getAttribute('graphColor');
+  const linkColor = links!.geometry.getAttribute('graphLinkColor');
+  assert.deepEqual([nodeColor.getX(1), nodeColor.getY(1), nodeColor.getZ(1)], [1, 0, 0]);
+  assert.deepEqual([linkColor.getX(0), linkColor.getY(0), linkColor.getZ(0)], [0, 0, 1]);
+  assert.equal(nodes!.geometry.getAttribute('graphState').getX(1), NodeFlags.Visible | NodeFlags.Selected);
   graph.dispose();
 });
 

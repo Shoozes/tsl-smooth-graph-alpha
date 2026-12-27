@@ -1,6 +1,10 @@
+import { mountTheme } from '../../theme/picker.js';
 import { readVault } from './import.js';
-import { indexVault, projectVault, placeVault, views } from './views.js';
+import { indexVault, projectVault, placeVault, placeDetail, views } from './views.js';
 import { createStage } from './stage.js';
+import { buildDetail, traceDepth } from './detail.js';
+import { placeCircuit } from './circuit.js';
+import { styleFilm } from './film-style.js';
 
 const $ = id => document.getElementById(id);
 const count = (n, noun) => n.toLocaleString() + ' ' + noun + (n === 1 ? '' : 's');
@@ -9,6 +13,9 @@ const params = new URLSearchParams(location.search);
 const presets = new Map(views.map(v => [v.id, v]));
 let view = presets.get(params.get('view')) || views[0];
 let model, chosen, slice, layout, pending, portrait, amount = 0;
+let detail, page, depth = 1;
+const levels = [...$('levels').children];
+const record = id => model.records.get(id) || detail?.symbols.get(id);
 const pins = new Map();
 const stage = createStage(select, (id, pos) => {
   const changed = chosen !== id || !pins.has(id);
@@ -17,7 +24,37 @@ const stage = createStage(select, (id, pos) => {
   chosen = id;
   stage.choose(id);
   inspect();
+}, zoomStep);
+let palette;
+mountTheme($('appearance'), theme => {
+  palette = theme;
+  stage.setTheme(theme);
 });
+
+function zoomStep(direction, target) {
+  if (!detail || depth + direction < 0 || depth + direction > 3) return false;
+  const id = target || chosen;
+  return navigate(depth + direction, id);
+}
+function navigate(next, id = chosen) {
+  const target = detail.resolve(id, page);
+  if (next === 3 && !detail.byPage.has(target)) return false;
+  const transition = { direction: next - depth, anchor: id, previous: layout };
+  page = target;
+  depth = next;
+  chosen = depth === 0 ? detail.owner.get(page).id
+    : depth === 3 && detail.symbols.has(id) ? id : page;
+  $('results').hidden = true;
+  $('edges').scrollTop = 0;
+  render(false, transition);
+  $('edges').parentElement.scrollTop = 0;
+  updateRoute();
+  return true;
+}
+levels.forEach((button, index) => {
+  button.onclick = () => { if (depth !== index) navigate(index); };
+});
+$('deeper').onclick = () => navigate(3);
 
 const groups = new Map();
 for (const preset of views) {
@@ -31,11 +68,11 @@ for (const preset of views) {
 }
 function setView(next) {
   view = next;
+  $('stage').dataset.view = view.id;
   $('view').value = view.id;
   $('scene').textContent = 'Vault  /  ' + view.title;
   $('back').href = view.url;
   document.title = view.title + ' · Vault · ForceGraph TSL';
-  document.documentElement.style.setProperty('--accent', '#' + view.accent);
   amount = view.effect === 'glow' ? 1 : 0;
   if (model && !$('workspace').hidden) render(true);
 }
@@ -44,6 +81,13 @@ function updateRoute() {
   url.searchParams.set('view', view.id);
   if (model?.graph.entry) url.searchParams.set('example', 'three');
   else url.searchParams.delete('example');
+  if (detail && depth !== 1) {
+    url.searchParams.set('depth', levels[depth].dataset.level);
+    url.searchParams.set('node', depth === 0 ? page : chosen);
+  } else {
+    url.searchParams.delete('depth');
+    url.searchParams.delete('node');
+  }
   if (url.href !== location.href) history.replaceState(null, '', url);
 }
 $('view').onchange = () => {
@@ -53,20 +97,33 @@ $('view').onchange = () => {
 setView(view);
 
 function option(id, detail) {
-  const node = model.records.get(id);
+  const node = record(id);
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = node.data.label;
   const sub = document.createElement('small');
   sub.textContent = detail;
   button.append(sub);
-  button.title = node.data.path || node.data.label;
+  button.title = node.data.signature || node.data.path || node.data.label;
+  button.dataset.kind = node.data.kind;
+  if (chosen === id) button.setAttribute('aria-current', 'true');
   button.onclick = () => select(id, true);
   return button;
 }
 function matches() {
   const q = $('query').value.trim().toLowerCase();
-  return q ? model.ranked.filter(n => n.text.includes(q)) : model.ranked;
+  if (!q) return model.ranked;
+  const hits = model.ranked.filter(n => n.text.includes(q));
+  if (detail) {
+    const key = q.replace('#', '.');
+    for (const symbol of detail.symbols.values()) if (symbol.text.includes(key)) hits.push(symbol);
+    const rank = n => {
+      const label = (n.data.qualified || n.data.label).toLowerCase();
+      return label === key || label === key + '()' ? 0 : label.startsWith(key) ? 1 : 2;
+    };
+    hits.sort((a, b) => rank(a) - rank(b));
+  }
+  return hits;
 }
 function search() {
   const box = $('results');
@@ -75,7 +132,7 @@ function search() {
   if (box.hidden) return;
   const hits = matches();
   box.append(count(hits.length, 'result'));
-  list(box, hits, n => option(n.id, n.data.path || n.group));
+  list(box, hits, n => option(n.id, n.page ? n.data.group + ' · ' + n.data.kind : n.data.path || n.group));
 }
 function list(container, records, item) {
   let cursor = 0;
@@ -100,7 +157,27 @@ $('query').onkeydown = e => {
   }
 };
 function select(id, focus = false) {
-  if (!model || !model.records.has(id)) return;
+  if (!model || !record(id)) return;
+  if (detail) {
+    const symbol = detail.symbols.get(id);
+    if (symbol && (depth !== 3 || page !== symbol.page)) return navigate(3, id);
+    if (depth === 0) return navigate(2, id);
+    if (depth === 2 && detail.topics.has(id)) return navigate(0, id);
+    if (depth === 2 && (!layout.visible.has(id) || !focus && detail.byPage.has(id))) {
+      return navigate(detail.byPage.has(id) ? 3 : 2, id);
+    }
+    if (depth === 3 && !symbol && id !== page) return navigate(2, id);
+    page = detail.resolve(id, page);
+    if (depth !== 1) {
+      chosen = id;
+      $('results').hidden = true;
+      stage.choose(chosen, focus && depth === 3);
+      inspect();
+      $('edges').parentElement.scrollTop = 0;
+      updateRoute();
+      return;
+    }
+  }
   if (view.effect === 'expand' && chosen !== id) amount = 0;
   chosen = id;
   $('results').hidden = true;
@@ -112,21 +189,39 @@ function select(id, focus = false) {
   $('edges').scrollTop = 0;
 }
 function inspect() {
-  const node = model.records.get(chosen);
+  const node = record(chosen);
   const { kind, path, label, size, group } = node.data;
-  $('kind').textContent = [view.effect === 'pin' && pins.has(chosen) ? 'Pinned' : '', kind, group, size > 0 ? size.toLocaleString() + ' B' : ''].filter(Boolean).join(' · ');
-  $('label').textContent = label;
+  $('kind').textContent = [depth === 1 && view.effect === 'pin' && pins.has(chosen) ? 'Pinned' : '', kind,
+    depth !== 0 ? group : '', size > 0 ? size.toLocaleString() + ' B' : ''].filter(Boolean).join(' · ');
+  $('label').textContent = node.data.qualified || label;
+  $('signature').hidden = !node.data.signature;
+  $('signature').textContent = node.data.signature || '';
+  $('signature').dataset.kind = kind;
   $('location').textContent = path !== label ? path : '';
   $('source').hidden = !node.data.source;
   if (node.data.source) $('source').href = node.data.source;
   else $('source').removeAttribute('href');
-  $('relations').textContent = count(node.edges.length, 'connection') + ' in vault';
   $('edges').replaceChildren();
-  list($('edges'), node.edges, e => option(e.id, (e.out ? '→ ' : '← ') + e.kind));
   const action = $('action');
   action.textContent = view.action;
   action.disabled = false;
   action.removeAttribute('aria-pressed');
+  if (detail) {
+    page = detail.resolve(chosen, page);
+    const entries = detail.byPage.get(page);
+    $('stage').dataset.depth = levels[depth].dataset.level;
+    levels.forEach((button, i) => button.setAttribute('aria-pressed', i === depth));
+    levels[3].disabled = !entries;
+    $('deeper').hidden = depth !== 1 || !entries || chosen !== page;
+    $('deeper').textContent = count(entries?.length || 0, 'member') + ' ↗';
+    $('legend').hidden = depth !== 3;
+    if (depth !== 1) {
+      inspectDetail(action, entries);
+      return;
+    }
+  }
+  $('relations').textContent = count(node.edges.length, 'connection') + ' in vault';
+  list($('edges'), node.edges, e => option(e.id, (e.out ? '→ ' : '← ') + e.kind));
   const effect = view.effect;
   if (effect === 'follow') action.disabled = !node.edges.some(edge => edge.id !== chosen);
   else if (effect === 'pin') {
@@ -147,26 +242,86 @@ function inspect() {
     grow: 'Reveal a quarter of the network at a time, starting with hubs.',
     stack: 'Height shows how many links each node has.'
   };
-  $('hint').textContent = notes[effect] || 'Select a node to trace its links. Zoom in and drag to pan.';
+  $('hint').textContent = view.id === 'board' ?
+    'Select a chip to light its connections. Trace chip isolates its neighbors. Drag to orbit.' :
+    notes[effect] || (detail ? 'Zoom out for topics. Zoom in to explore a class and its members.' :
+    'Select a node to trace its links. Zoom in and drag to pan.');
 }
-function render(reset) {
-  slice = projectVault(model, view, chosen, amount);
+function inspectDetail(action, entries) {
+  const topic = detail.owner.get(page);
+  const items = depth === 3 ? entries : topic.pages.map(record);
+  action.disabled = depth === 2 && !entries;
+  action.textContent = depth === 0 ? 'Open topic' : depth === 2 ? (entries ? 'Show members' : 'Page only') : 'Back to classes';
+  const title = depth === 3 ? record(page).data.label : topic.data.label;
+  $('context').textContent = title + '  /  ' + count(items.length, depth === 3 ? 'member' : 'page');
+  $('relations').textContent = depth === 3 ? 'Declared by ' + title : 'Pages in ' + title;
+  $('hint').textContent = depth === 0 ? 'Select a topic to open its pages. Each number is a page count.'
+    : depth === 2 ? (entries ? 'Tap a class or zoom in to inspect declared methods and properties.' : 'No members declared here. Choose another page or open the source.')
+    : 'Select a member to see its signature. Zoom out to return to the class list.';
+  if (depth === 3) {
+    const methods = entries.filter(n => n.data.kind === 'method').length;
+    $('methods').textContent = count(methods, 'method');
+    $('properties').textContent = (items.length - methods) + (items.length - methods === 1 ? ' property' : ' properties');
+    const parent = record(page).edges.find(e => e.out && e.kind === 'extends');
+    if (parent) {
+      const button = option(parent.id, 'base class');
+      button.onclick = () => navigate(detail.byPage.has(parent.id) ? 3 : 2, parent.id);
+      $('edges').append(button);
+    }
+  }
+  list($('edges'), items, n => {
+    const members = detail.byPage.get(n.id);
+    const button = option(n.id, members ? count(members.length, 'member') : n.data.kind);
+    if (depth === 2 && members) button.onclick = () => navigate(3, n.id);
+    return button;
+  });
+}
+function render(reset, transition) {
+  $('context').hidden = depth === 1;
   portrait = $('stage').clientHeight > $('stage').clientWidth;
+  if (detail && depth !== 1) {
+    // The topic layout is cached. Preset geometry must never leak back into it.
+    layout = depth === 0 ? {
+      ...detail.overview,
+      nodes: detail.overview.nodes.map(n => ({ ...n, data: { ...n.data }, initialPosition: { ...n.initialPosition } })),
+      links: detail.overview.links.map(link => ({ ...link }))
+    } : depth === 2 ? detail.classes(page) : detail.members(page);
+    layout.depth = depth;
+    placeDetail(layout, view, portrait);
+    $('counts').textContent = depth === 0 ? count(layout.nodes.length, 'topic') + ' · ' + count(detail.owner.size, 'page')
+      : depth === 2 ? count(layout.nodes.length - 1, 'page') + ' · ' + layout.label
+      : layout.label + ' · ' + count(layout.nodes.length - 1, 'member');
+    setStage(reset, transition);
+    return;
+  }
+  slice = projectVault(model, view, chosen, amount);
   layout = placeVault(model, slice, view, amount, portrait, view.effect === 'pin' ? pins : new Map());
+  if (detail) layout.depth = depth;
   $('counts').textContent = shown(slice.nodes.length, model.graph.nodes.length, 'node') + ' · ' +
     shown(slice.links.length, model.graph.links.length, 'link');
-  stage.set(layout, view, chosen, amount, reset);
+  setStage(reset, transition);
+}
+function setStage(reset, transition) {
+  if (view.id === 'board') placeCircuit(layout, portrait, chosen);
+  if (view.section === 'Films') styleFilm(layout, view, amount, portrait);
+  if (transition?.direction) {
+    transition.points = traceDepth(transition.previous, layout, detail, page, palette);
+  }
+  stage.set(layout, view, chosen, amount, reset, transition);
   inspect();
 }
 $('focus').onclick = () => stage.choose(chosen, true);
 $('reset').onclick = () => {
   pins.clear();
+  depth = 1;
   chosen = model.start.id;
   $('query').value = '';
   search();
   setView(view);
+  updateRoute();
 };
 $('action').onclick = () => {
+  if (detail && depth !== 1) return navigate(depth === 2 ? 3 : 2);
   const node = model.records.get(chosen);
   const effect = view.effect;
   if (effect === 'follow') {
@@ -210,6 +365,8 @@ function show() {
   $('replace').hidden = $('clear').hidden = false;
   $('name').textContent = model.graph.name;
   $('topics').hidden = !model.graph.entry;
+  $('levels').hidden = !detail;
+  $('query').placeholder = detail ? 'Search classes and members' : 'Search nodes, paths and tags';
   const warnings = model.graph.warnings;
   $('warnings').hidden = !warnings.length;
   $('warnings').open = false;
@@ -226,7 +383,11 @@ function clear() {
   pending = undefined;
   stage.clear();
   pins.clear();
-  model = chosen = slice = layout = undefined;
+  model = chosen = slice = layout = detail = page = undefined;
+  depth = 1;
+  delete $('stage').dataset.depth;
+  for (const id of ['levels','context','legend','signature','deeper']) $(id).hidden = true;
+  $('signature').textContent = '';
   for (const id of ['name', 'counts', 'label', 'kind', 'location', 'edges', 'results', 'relations', 'hint']) $(id).replaceChildren();
   $('warnings').querySelector('ul').replaceChildren();
   $('warnings').querySelector('summary').textContent = '';
@@ -248,11 +409,26 @@ async function load(read, message = 'Reading locally…') {
     });
     if (job.signal.aborted) return;
     const next = indexVault(data);
+    const explorer = data.declarations && buildDetail(next, data.declarations);
     pending = undefined;
     clear();
     model = next;
+    detail = explorer;
     chosen = model.start.id;
     setView(view);
+    if (detail) {
+      page = chosen;
+      const url = new URL(location.href);
+      const level = levels.findIndex(button => button.dataset.level === url.searchParams.get('depth'));
+      const id = url.searchParams.get('node');
+      if (level >= 0 && level !== 1 && record(id)) {
+        page = detail.resolve(id);
+        if (level !== 3 || detail.byPage.has(page)) {
+          depth = level;
+          chosen = level === 0 ? detail.owner.get(page).id : level === 3 && detail.symbols.has(id) ? id : page;
+        }
+      }
+    }
     show();
     updateRoute();
   } catch (error) {
@@ -288,8 +464,8 @@ for (const button of $('topics').children) {
 }
 function openThree() {
   return load(async ({ signal }) => {
-    const { threeVault } = await import('./three.js');
-    if (!signal.aborted) return threeVault();
+    const [{ threeVault }, { members }] = await Promise.all([import('./three.js'), import('./three-members.js')]);
+    if (!signal.aborted) return { ...threeVault(), declarations: members };
   }, 'Opening Three.js documentation…');
 }
 $('three').onclick = openThree;

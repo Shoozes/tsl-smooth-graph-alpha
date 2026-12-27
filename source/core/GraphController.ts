@@ -603,7 +603,8 @@ export class GraphController<TNode = unknown, TLink = unknown> implements ForceG
       ? undefined
       : normalizeForceGraphOptions({ stateTheme: theme }).stateTheme;
     const updatedInShader = this.renderer?.setStateTheme(normalized) ?? false;
-    this.renderDataDirty = !updatedInShader;
+    // A uniform-only theme update must preserve pending data and style writes.
+    this.renderDataDirty ||= !updatedInShader;
     this.stateThemeRefreshPending = updatedInShader;
     this.invalidate(InvalidationReason.Style);
   }

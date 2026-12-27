@@ -44,6 +44,7 @@ export function createExampleShell(options) {
         <output class="telemetry-chip" data-metric="backend">Starting</output>
         <output class="telemetry-chip" data-metric="fps">-- FPS</output>
         <output class="telemetry-chip telemetry-detail" data-metric="draws">-- draws</output>
+        <span data-theme-mount></span>
       </header>
 
       <section class="graph-stage" aria-label="${config.title} graph">

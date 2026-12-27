@@ -1,4 +1,5 @@
 @import url("../../theme/vector-relay.css");
+@import url("../../theme/picker.css");
 
 :root {
   color-scheme: dark;
@@ -79,7 +80,7 @@ button, a, input { -webkit-tap-highlight-color: transparent; }
 .rail-home:hover, .rail-links a:hover { color: var(--paper); background: var(--panel); }
 .rail-home:focus-visible, .rail-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 .rail-links a[aria-current] { color: var(--paper); box-shadow: inset 0 -3px var(--accent); }
-.rail-index { font: 12px var(--vr-mono, monospace); color: #949395; }
+.rail-index { font: 12px var(--vr-mono, monospace); color: var(--muted); }
 .rail-links a[aria-current] .rail-index { color: var(--accent); }
 .telemetry {
   display: flex;
@@ -293,4 +294,41 @@ kbd {
   .observatory { background: Canvas; }
   .example-rail, .node-inspector, .interaction-bar, .stage-status, .inspector-facts div { border-color: CanvasText; box-shadow: none; }
   .rail-links a[aria-current="page"] { color: HighlightText; background: Highlight; }
+}
+
+:root[data-palette] {
+  --page: var(--theme-bg);
+  --panel: var(--theme-panel);
+  --panel-raised: var(--theme-raised);
+  --panel-soft: var(--theme-raised);
+  --line: var(--theme-border);
+  --line-strong: var(--theme-border);
+  --paper: var(--theme-text);
+  --muted: var(--theme-muted);
+  --support: var(--theme-text);
+  --accent: var(--theme-accent);
+}
+:root[data-palette] .graph-stage { background: var(--theme-backdrop); }
+:root[data-palette] .telemetry {
+  background: color-mix(in srgb, var(--theme-panel) 92%, transparent);
+  border: 1px solid var(--theme-border);
+  align-items: center;
+  border-radius: 12px;
+  padding: 4px 4px 4px 12px;
+  gap: 14px;
+}
+:root[data-palette] .observatory {
+  --vr-teal-strong: var(--theme-property);
+  --vr-violet: var(--theme-property);
+  --vr-focus: var(--theme-focus);
+}
+.telemetry [data-theme-mount] { pointer-events: auto; display: inline-flex; }
+:root[data-palette] .theme-trigger { min-height: 44px; }
+:root[data-palette] .interaction-bar button[aria-expanded="true"] { color: var(--theme-on-accent); }
+@media (min-width: 941px) and (min-height: 631px) {
+  :root[data-palette] .node-inspector { max-height: calc(100% - var(--bar-height) - var(--nav-height) - 94px); }
+}
+@media (max-width: 760px) {
+  :root[data-palette] .telemetry { gap: 10px; }
+  .telemetry-detail { display: none; }
 }

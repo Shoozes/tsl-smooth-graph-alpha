@@ -16,6 +16,7 @@
     <a id="back" href="../index.html"><span aria-hidden="true">‹</span> Original demo</a>
     <strong>Vault</strong>
     <select id="view" aria-label="Vault view"></select>
+    <div id="appearance"></div>
     <button id="replace" hidden>Open another</button>
     <button id="clear" hidden>Clear</button>
   </header>
@@ -24,6 +25,13 @@
       <canvas id="gpu" aria-hidden="true"></canvas>
       <canvas id="plot" tabindex="0" aria-label="Select a node or drag to orbit. Use plus and minus to zoom, and Home to fit."></canvas>
       <output id="backend"></output>
+      <nav id="levels" aria-label="Three.js zoom level" hidden>
+        <button data-level="topics">Topics</button>
+        <button data-level="map">Map</button>
+        <button data-level="classes">Classes</button>
+        <button data-level="members">Members</button>
+      </nav>
+      <output id="context" hidden></output>
       <div class="camera">
         <button id="minus" aria-label="Zoom out">−</button>
         <button id="fit">Fit</button>
@@ -49,15 +57,18 @@
       <div class="selection">
         <span id="kind"></span>
         <h2 id="label"></h2>
+        <code id="signature" hidden></code>
         <p id="location"></p>
         <a id="source" target="_blank" rel="noopener noreferrer" hidden>View on GitHub ↗</a>
       </div>
       <div class="row">
+        <button id="deeper" hidden></button>
         <button id="action"></button>
         <button id="focus">Focus</button>
         <button id="reset">Reset</button>
       </div>
       <output id="hint" aria-live="polite"></output>
+      <div id="legend" hidden><span id="methods"></span><span id="properties"></span></div>
       <h3 id="relations"></h3>
       <div id="edges"></div>
     </aside>

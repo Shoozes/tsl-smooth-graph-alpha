@@ -365,8 +365,12 @@ def check_flowcharts(page, base, touch=False, backend='auto'):
                 })
         }""", arg=[selector, count])
         if spatial:
-            data = page.locator('#space').evaluate('el => ({...el.dataset})')
-            assert int(data['nodes']) == size and int(data['links']) > size
+            # The DOM labels can change before the next rendered frame updates
+            # the GPU counters, particularly when leaving a 4,096-gate die.
+            canvas = page.locator(f'#space[data-nodes="{size}"]')
+            canvas.wait_for(state='visible')
+            data = canvas.evaluate('el => ({...el.dataset})')
+            assert int(data['nodes']) == size and int(data['links']) > size, data
             assert data['path'] == 'tsl' and data['draws'] == '2', data
             check_visible_graph(page, '#labels { visibility: hidden !important }')
 
